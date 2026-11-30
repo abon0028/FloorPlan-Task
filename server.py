@@ -115,6 +115,38 @@ def send_email(to_address, subject, body):
         smtp.send_message(msg)
 
 
+def _escape_ics_text(text):
+    """Escapes special characters for an iCalendar text value (RFC 5545)."""
+    return (
+        text.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\n", "\\n")
+    )
+
+
+def _format_ics_datetime(date_str, time_str):
+    """Combines a 'YYYY-MM-DD' date and 'HH:MM' time into an iCalendar
+    floating local date-time (no timezone) -- simplest option since every
+    user of this app is on the same campus, same timezone."""
+    dt = datetime.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M")
+    return dt.strftime("%Y%m%dT%H%M%S")
+
+
+def _fold_ics_line(line):
+    """Folds a content line longer than 75 octets per RFC 5545 -- continuation
+    lines start with a space. Most calendar apps tolerate long lines anyway,
+    but this keeps strict clients (e.g. Outlook) happy too."""
+    if len(line) <= 75:
+        return line
+    chunks = [line[:75]]
+    rest = line[75:]
+    while rest:
+        chunks.append(" " + rest[:74])
+        rest = rest[74:]
+    return "\r\n".join(chunks)
+
+
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
@@ -482,6 +514,46 @@ def cancel_booking(group_id):
     db.execute("DELETE FROM bookings WHERE group_id = ?", (group_id,))
     db.commit()
     return jsonify({"ok": True})
+
+
+@app.route("/api/bookings/<group_id>/calendar.ics")
+@login_required
+def booking_calendar(group_id):
+    db = get_db()
+    rows = db.execute("SELECT * FROM bookings WHERE group_id = ?", (group_id,)).fetchall()
+    if not rows:
+        return jsonify({"error": "booking not found"}), 404
+    if rows[0]["user_id"] != session["user_id"]:
+        return jsonify({"error": "you can only download your own bookings"}), 403
+
+    row = rows[0]
+    uid = f"{group_id}@{request.host}"
+    dtstamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    dtstart = _format_ics_datetime(row["date"], row["start_time"])
+    dtend = _format_ics_datetime(row["date"], row["end_time"])
+    description = f"Booked by {row['name']} -- {row['meeting']}"
+
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Campus Map//Booking//EN",
+        "METHOD:PUBLISH",
+        "BEGIN:VEVENT",
+        f"UID:{uid}",
+        f"DTSTAMP:{dtstamp}",
+        f"DTSTART:{dtstart}",
+        f"DTEND:{dtend}",
+        f"SUMMARY:{_escape_ics_text('Room booking: ' + row['room_name'])}",
+        f"LOCATION:{_escape_ics_text(row['room_name'])}",
+        f"DESCRIPTION:{_escape_ics_text(description)}",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]
+    ics_body = "\r\n".join(_fold_ics_line(line) for line in lines) + "\r\n"
+
+    response = app.response_class(ics_body, mimetype="text/calendar")
+    response.headers["Content-Disposition"] = f'attachment; filename="booking-{group_id[:8]}.ics"'
+    return response
 
 
 if __name__ == "__main__":

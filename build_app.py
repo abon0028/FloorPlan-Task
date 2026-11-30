@@ -377,7 +377,7 @@ TEMPLATE = """<!DOCTYPE html>
   .btn-submit-times:hover:not(:disabled) { background: var(--accent-hover); }
   .btn-submit-times:disabled { opacity: 0.6; cursor: not-allowed; }
   .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
-  .modal-actions button {
+  .modal-actions button, .modal-actions a {
     flex: 1;
     padding: 10px;
     border: none;
@@ -385,6 +385,10 @@ TEMPLATE = """<!DOCTYPE html>
     font-weight: 600;
     cursor: pointer;
     font-size: 14px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    box-sizing: border-box;
   }
   .modal-actions .btn-primary { background: var(--available); color: white; }
   .modal-actions .btn-danger { background: var(--unavailable); color: white; }
@@ -676,6 +680,7 @@ function renderBookingDetails(room, date, slot, details) {
     <div class="detail-row"><span class="label">Meeting information</span>${details.meeting}</div>
     <div class="modal-actions">
       <button class="btn-secondary" id="d_close">&#10006; Close</button>
+      <a class="btn-secondary" href="/api/bookings/${encodeURIComponent(details.group_id)}/calendar.ics">&#128197; Add to Calendar</a>
       <button class="btn-danger" id="d_cancel">Cancel Booking</button>
     </div>
   `;

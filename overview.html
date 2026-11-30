@@ -94,6 +94,15 @@
     cursor: pointer;
   }
   .cancel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .calendar-link {
+    display: inline-block;
+    margin-right: 8px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .calendar-link:hover { text-decoration: underline; }
   .empty-state { padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
   .scroll-wrap { overflow-x: auto; }
 </style>
@@ -236,7 +245,10 @@ function renderTable() {
         <td>${escapeHtml(timeLabel)}</td>
         <td>${escapeHtml(b.meeting)}</td>
         <td><span class="badge ${upcoming ? 'upcoming' : 'past'}">${upcoming ? 'Upcoming' : 'Past'}</span></td>
-        <td><button class="cancel-btn" data-group-id="${escapeHtml(b.group_id)}">Cancel</button></td>
+        <td>
+          <a class="calendar-link" href="/api/bookings/${encodeURIComponent(b.group_id)}/calendar.ics">&#128197; Add to calendar</a>
+          <button class="cancel-btn" data-group-id="${escapeHtml(b.group_id)}">Cancel</button>
+        </td>
       </tr>
     `;
   }).join('');
