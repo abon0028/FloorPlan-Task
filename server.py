@@ -374,6 +374,33 @@ def reset_password_submit():
     return jsonify({"ok": True})
 
 
+@app.route("/change-password", methods=["GET"])
+@login_required
+def change_password_page():
+    return send_from_directory(APP_DIR, "change_password.html")
+
+
+@app.route("/api/change-password", methods=["POST"])
+@login_required
+def change_password_submit():
+    data = request.get_json(force=True, silent=True) or {}
+    current_password = data.get("current_password") or ""
+    new_password = data.get("new_password") or ""
+
+    if len(new_password) < MIN_PASSWORD_LENGTH:
+        return jsonify({"error": f"New password must be at least {MIN_PASSWORD_LENGTH} characters."}), 400
+
+    db = get_db()
+    user = db.execute("SELECT * FROM users WHERE id = ?", (session["user_id"],)).fetchone()
+    if not user or not check_password_hash(user["password_hash"], current_password):
+        return jsonify({"error": "Current password is incorrect."}), 401
+
+    password_hash = generate_password_hash(new_password)
+    db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, user["id"]))
+    db.commit()
+    return jsonify({"ok": True})
+
+
 @app.route("/logout")
 def logout():
     session.clear()

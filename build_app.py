@@ -979,7 +979,7 @@ async function loadAccountInfo() {
     if (!res.ok) return;
     const me = await res.json();
     document.getElementById('accountInfo').innerHTML =
-      'Logged in as ' + me.email + ' &middot; <a href="/logout">Log out</a>';
+      'Logged in as ' + me.email + ' &middot; <a href="/change-password">Change password</a> &middot; <a href="/logout">Log out</a>';
   } catch (err) { /* not critical -- just leave the line blank */ }
 }
 
