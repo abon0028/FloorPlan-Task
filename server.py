@@ -499,6 +499,23 @@ def create_booking():
             ),
         )
     db.commit()
+
+    try:
+        send_email(
+            session["email"],
+            "Booking confirmed: " + data["room"],
+            "Your room booking is confirmed.\n\n"
+            f"Room: {data['room']}\n"
+            f"Date: {data['date']}\n"
+            f"Time: {data['startTime']} - {data['endTime']}\n"
+            f"Meeting: {data['meeting']}\n\n"
+            "You can view or cancel this booking anytime from the 'View all bookings' page.",
+        )
+    except Exception as e:
+        # Same reasoning as the forgot-password email -- a misconfigured SMTP
+        # setup shouldn't block the booking itself, which already succeeded.
+        print(f"[send_email failed] {e}", flush=True)
+
     return jsonify({"group_id": group_id}), 201
 
 
