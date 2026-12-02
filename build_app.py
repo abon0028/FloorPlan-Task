@@ -406,6 +406,7 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
   <nav class="navbar">
     <a href="/">Map</a>
+    <a href="/overview">View all bookings</a>
   </nav>
   <div class="header-body">
     <p>__MAPPED_COUNT__ of __TOTAL_COUNT__ rooms have a confirmed location on the map -- click a box to book it right there, per time slot.</p>
