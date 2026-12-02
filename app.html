@@ -678,8 +678,15 @@ function todayStr() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+const ADVANCE_BOOKING_DAYS = 14;
+function dateStrPlusDays(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 dateInput.value = todayStr();
 dateInput.min = todayStr(); // no booking dates before today
+dateInput.max = dateStrPlusDays(ADVANCE_BOOKING_DAYS); // no booking more than 2 weeks ahead
 
 function isWeekend(dateStr) {
   const day = new Date(dateStr + 'T00:00:00').getDay();
@@ -687,9 +694,11 @@ function isWeekend(dateStr) {
 }
 function isHoliday(dateStr) { return PUBLIC_HOLIDAYS.includes(dateStr); }
 function isPastDate(dateStr) { return dateStr < todayStr(); }
-function isBookableDate(dateStr) { return !isPastDate(dateStr) && !isWeekend(dateStr) && !isHoliday(dateStr); }
+function isTooFarAhead(dateStr) { return dateStr > dateStrPlusDays(ADVANCE_BOOKING_DAYS); }
+function isBookableDate(dateStr) { return !isPastDate(dateStr) && !isTooFarAhead(dateStr) && !isWeekend(dateStr) && !isHoliday(dateStr); }
 function unbookableReason(dateStr) {
   if (isPastDate(dateStr)) return 'Past date';
+  if (isTooFarAhead(dateStr)) return 'More than ' + ADVANCE_BOOKING_DAYS + ' days ahead';
   if (isHoliday(dateStr)) return 'Public holiday';
   if (isWeekend(dateStr)) return 'Weekend';
   return null;

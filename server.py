@@ -39,6 +39,7 @@ ENV_FILE_PATH = os.path.join(APP_DIR, ".env")
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 MIN_PASSWORD_LENGTH = 8
 RESET_TOKEN_LIFETIME = timedelta(hours=1)
+ADVANCE_BOOKING_DAYS = 14
 
 
 def _load_local_env_file():
@@ -501,6 +502,16 @@ def create_booking():
         return jsonify({"error": "missing field(s): " + ", ".join(missing)}), 400
     if not isinstance(data["slots"], list) or not data["slots"]:
         return jsonify({"error": "slots must be a non-empty list"}), 400
+
+    try:
+        booking_date = datetime.strptime(data["date"], "%Y-%m-%d").date()
+    except ValueError:
+        return jsonify({"error": "date must be in YYYY-MM-DD format"}), 400
+    today = datetime.now(timezone.utc).date()
+    if booking_date < today:
+        return jsonify({"error": "cannot book a past date"}), 400
+    if booking_date > today + timedelta(days=ADVANCE_BOOKING_DAYS):
+        return jsonify({"error": f"bookings can only be made up to {ADVANCE_BOOKING_DAYS} days in advance"}), 400
 
     db = get_db()
     placeholders = ",".join("?" * len(data["slots"]))
