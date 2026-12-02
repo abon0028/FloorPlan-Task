@@ -480,17 +480,29 @@ const FLOORS = __FLOORS_JSON__;
 let currentFloorIndex = 0;
 let ROOMS = FLOORS[currentFloorIndex].rooms;
 let IMAGE_SIZE = FLOORS[currentFloorIndex].image_size;
-const TIME_SLOTS = [
-  '09:00-10:00', '10:00-11:00', '11:00-12:00', '12:00-13:00',
-  '13:00-14:00', '14:00-15:00', '15:00-16:00', '16:00-17:00',
-  '17:00-18:00', '18:00-19:00', '19:00-20:00',
-];
-// The hour marks a booking's Start/End pickers can land on -- one more
-// entry than TIME_SLOTS, since each slot's end is the next slot's start.
+// Generates ['09:00-09:30', '09:30-10:00', ..., '19:30-20:00'] -- change
+// SLOT_INTERVAL_MINUTES to adjust the granularity (e.g. back to 60 for
+// hourly slots) without touching anything else; every other calculation
+// below works off TIME_SLOTS/SLOT_BOUNDARIES, not a hardcoded interval.
+const SLOT_INTERVAL_MINUTES = 30;
+const OPENING_HOUR = 9;
+const CLOSING_HOUR = 20;
+function generateTimeSlots(startHour, endHour, intervalMinutes) {
+  const pad = n => String(n).padStart(2, '0');
+  const label = mins => pad(Math.floor(mins / 60)) + ':' + pad(mins % 60);
+  const slots = [];
+  for (let m = startHour * 60; m < endHour * 60; m += intervalMinutes) {
+    slots.push(label(m) + '-' + label(m + intervalMinutes));
+  }
+  return slots;
+}
+const TIME_SLOTS = generateTimeSlots(OPENING_HOUR, CLOSING_HOUR, SLOT_INTERVAL_MINUTES);
+// Every mark a booking's Start/End pickers can land on -- one more entry
+// than TIME_SLOTS, since each slot's end is the next slot's start.
 const SLOT_BOUNDARIES = TIME_SLOTS.map(s => s.split('-')[0]).concat([TIME_SLOTS[TIME_SLOTS.length - 1].split('-')[1]]);
 
-// Every TIME_SLOTS entry whose hour range falls within [startTime, endTime)
-// -- this is what lets one booking span several consecutive hourly slots.
+// Every TIME_SLOTS entry whose range falls within [startTime, endTime) --
+// this is what lets one booking span several consecutive time slots.
 function slotsInRange(startTime, endTime) {
   return TIME_SLOTS.filter(s => {
     const [a, b] = s.split('-');
