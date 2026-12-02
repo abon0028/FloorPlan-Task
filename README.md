@@ -1,30 +1,37 @@
-# Floorplan AI — Campus Room Booking
+# Floorplan AI — Campus Hot-Desking & Room Booking
 
-Reads a campus floor plan image with a free, open-source OCR model, turns the
-rooms it finds into a bookable web app, and matches as many of those rooms as
-possible to their actual location on the map.
+Reads campus floor plan images with a free, open-source OCR model, turns the
+rooms and desks it finds into a bookable web app with one floor plan per
+floor, and matches every bookable room/desk to its actual location on that
+floor's map.
 
 ## What's in here
 
-- **OCR pipeline** (`find_rooms.py` + `clean_rooms.py`) — reads `floorplan.png`
-  with [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (CPU only, no
-  GPU needed), cleans up the raw text (fixes OCR mistakes like two words
-  being squished together), and writes the room list to `output/rooms.json`
-  / `output/rooms.md`.
-- **Location mapping** (`map_locations.py`) — matches each room name to a
-  pixel location on the floor plan drawing, using the colored legend numbers
-  next to each room. 36 of 48 extracted entries get a real location; the
-  other 11 are things like wing labels and office blocks ("OFFICES S1-8")
-  that aren't actually single rooms, so they're intentionally left unmatched.
-  `output/location_debug.png` shows the matches as red boxes, for a quick
-  visual check.
-- **Web app** (`build_app.py` generates `app.html`) — a list view, a
-  clickable floor-plan map, and a full day/time-slot schedule grid for every
-  room. Supports multi-slot bookings, a real booking form (name, mobile,
+- **Multi-floor OCR pipeline** (`find_rooms_floor.py`) — reads every image in
+  `floorplans/` (one per floor: ground + 14 levels) with
+  [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (CPU only, no GPU
+  needed), classifies each label as a bookable room, a bookable desk, or a
+  non-bookable area (Reception, Toilets, Staff Office, Store Room, Stairs &
+  Lift, ...), and writes the result to `output/floors.json` / `output/floors.md`.
+  Every bookable item's position on its floor's image is recorded directly
+  (these floor plans draw each room/desk in its own real spot, unlike the
+  legend-panel style of the original single-image floor plan below), so
+  everything bookable is also clickable on the map — nothing is left
+  unmapped.
+- **Web app** (`build_app.py` generates `app.html`) — a floor switcher (one
+  dropdown, 14 floors), a clickable floor-plan map per floor, and a full
+  day/time-slot schedule grid for every bookable room/desk on the selected
+  floor. Supports multi-slot bookings, a real booking form (name, mobile,
   student/staff ID, meeting info), booking rules (no weekends/holidays/past
-  dates, closes 8pm), "Add to Google Calendar" and email-draft links, and a
-  3-color status legend (a slot booked by someone else shows the same as
-  "Unavailable" — only your own bookings show as "Your Booking").
+  dates, no more than 2 weeks ahead, closes 8pm), "Add to Calendar" (.ics)
+  and email confirmation, and a 3-color status legend (a slot booked by
+  someone else shows the same as "Unavailable" — only your own bookings show
+  as "Your Booking").
+- **Legacy single-floor pipeline** (`find_rooms.py` + `clean_rooms.py` +
+  `map_locations.py`, reading `floorplan.png` → `output/rooms.json`) — the
+  original single-image, single-floor OCR + legend-matching pipeline this
+  project started from. Kept for history; the live app above now runs on the
+  multi-floor pipeline instead, not this one.
 - **Backend** (`server.py`) — a Flask server with a SQLite database
   (`bookings.db`), serving the app's pages plus the JSON API they talk to.
 - **Accounts** — real email + password sign-up/log-in (`login.html`,
@@ -48,14 +55,13 @@ venv\Scripts\pip install -r requirements.txt
 
 ## Running the OCR pipeline (optional — already done once)
 
-`output/rooms.json` and `app.html` are already generated and committed, so
+`output/floors.json` and `app.html` are already generated and committed, so
 you don't need to re-run this unless you want to regenerate them (e.g. after
-changing `floorplan.png`):
+changing the images in `floorplans/`):
 
 ```powershell
-venv\Scripts\python.exe find_rooms.py       # OCR + clean -> output/rooms.json, rooms.md
-venv\Scripts\python.exe map_locations.py    # match rooms to map locations -> output/location_debug.png
-venv\Scripts\python.exe build_app.py        # regenerate app.html from the latest room data
+venv\Scripts\python.exe find_rooms_floor.py floorplans   # OCR every floor -> output/floors.json, floors.md
+venv\Scripts\python.exe build_app.py                     # regenerate app.html from the latest floor data
 ```
 
 ## Running the booking app
@@ -79,9 +85,11 @@ To make it reachable by other people (students/staff, not just you), see
 
 ## Known limitations
 
-- 12 of the 48 extracted entries have no map location: 1 (`IT ROOM`) is a
-  real room PaddleOCR just couldn't confidently locate; the other 11 are
-  wing labels, office blocks, and similar non-room entries.
+- Each floor's "Reception", "Toilets", "Staff Office", "Store Room", "Pantry"
+  / "Print Room" and "Stairs & Lift" are drawn on the plan but intentionally
+  not bookable (they're not real meeting/study spaces) — only classrooms,
+  meeting/discussion/study/tutorial rooms, computer labs, and the 12 numbered
+  desks per floor are bookable.
 - Accounts have no email verification at signup — anyone can sign up with
   any email address with nothing confirming they own it (password reset
   does require owning the inbox, via a real emailed link).

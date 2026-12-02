@@ -236,6 +236,12 @@ def floorplan_image():
     return send_from_directory(APP_DIR, "floorplan.png")
 
 
+@app.route("/floorplans/<path:filename>")
+@login_required
+def floor_image(filename):
+    return send_from_directory(os.path.join(APP_DIR, "floorplans"), filename)
+
+
 @app.route("/overview")
 @login_required
 def overview_page():
@@ -542,8 +548,8 @@ def create_booking():
         send_email(
             session["email"],
             "Booking confirmed: " + data["room"],
-            "Your room booking is confirmed.\n\n"
-            f"Room: {data['room']}\n"
+            "Your booking is confirmed.\n\n"
+            f"Location: {data['room']}\n"
             f"Date: {data['date']}\n"
             f"Time: {data['startTime']} - {data['endTime']}\n"
             f"Meeting: {data['meeting']}\n\n"
@@ -598,7 +604,7 @@ def booking_calendar(group_id):
         f"DTSTAMP:{dtstamp}",
         f"DTSTART:{dtstart}",
         f"DTEND:{dtend}",
-        f"SUMMARY:{_escape_ics_text('Room booking: ' + row['room_name'])}",
+        f"SUMMARY:{_escape_ics_text('Booking: ' + row['room_name'])}",
         f"LOCATION:{_escape_ics_text(row['room_name'])}",
         f"DESCRIPTION:{_escape_ics_text(description)}",
         "END:VEVENT",

@@ -1,17 +1,19 @@
 """
 build_app.py
 
-Generates app.html: a single, self-contained local web page implementing
-the "campus management" feature end to end --
-  - the floor plan image, with clickable highlights on every room whose
-    real location was confidently matched (see map_locations.py)
-  - a spreadsheet-style schedule grid below it: one row per room, one
-    column per time slot, green = available / red = booked, click a cell
-    to toggle it (booking is stored in the browser only -- there's no
-    real backend yet, this is a working prototype of the UI)
+Generates app.html: a single, self-contained web page implementing the
+hot-desking campus booking feature end to end --
+  - a floor switcher covering every floor in output/floors.json (see
+    find_rooms_floor.py), each with its own floor plan image
+  - the selected floor's plan, with clickable highlights on every bookable
+    room AND individual desk on that floor
+  - a spreadsheet-style schedule grid below it, scoped to the selected
+    floor: one row per room/desk, one column per time slot, green =
+    available / amber = yours / red = booked or closed
 
-Run this again any time output/rooms.json changes (e.g. after re-running
-map_locations.py) to regenerate app.html with the latest data.
+Run this again any time output/floors.json changes (e.g. after re-running
+find_rooms_floor.py on updated floor plan images) to regenerate app.html
+with the latest data.
 
 Usage:
     venv\\Scripts\\python.exe build_app.py
@@ -20,7 +22,7 @@ Usage:
 import json
 import os
 
-ROOMS_JSON = os.path.join("output", "rooms.json")
+FLOORS_JSON = os.path.join("output", "floors.json")
 OUTPUT_HTML = "app.html"
 
 # Plain string substitution (not str.format) -- the page body is full of
@@ -105,6 +107,23 @@ TEMPLATE = """<!DOCTYPE html>
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 12px;
+  }
+  .floor-switcher {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 900px;
+    margin: 0 auto 12px;
+  }
+  .floor-switcher label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .floor-switcher select {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: white;
   }
   .map-wrap {
     position: relative;
@@ -238,6 +257,10 @@ TEMPLATE = """<!DOCTYPE html>
     border-radius: 8px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.18);
     padding: 12px;
+    /* .map-wrap sets line-height: 0 so the floor plan image packs tightly --
+       undo that here so this popover's own text (h3, wing-label) doesn't
+       collapse to zero-height lines and overlap. */
+    line-height: normal;
     width: 230px;
     z-index: 5;
   }
@@ -409,7 +432,7 @@ TEMPLATE = """<!DOCTYPE html>
     <a href="/overview">View all bookings</a>
   </nav>
   <div class="header-body">
-    <p>__MAPPED_COUNT__ of __TOTAL_COUNT__ rooms have a confirmed location on the map -- click a box to book it right there, per time slot.</p>
+    <p>__FLOOR_COUNT__ floors, __TOTAL_BOOKABLE__ bookable rooms &amp; desks in total -- pick a floor, then click a box to book it, per time slot.</p>
     <div class="legend">
       <span class="legend-item"><span class="swatch available"></span>Available</span>
       <span class="legend-item"><span class="swatch yours"></span>Your Booking</span>
@@ -418,6 +441,10 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 </header>
 <div class="map-panel">
+  <div class="floor-switcher">
+    <label for="floorSelect">Floor</label>
+    <select id="floorSelect"></select>
+  </div>
   <div class="map-wrap" id="mapWrap">
     <img src="__IMAGE_PATH__" id="floorplanImg" alt="Floor plan">
     <div class="map-popover" id="mapPopover">
@@ -430,7 +457,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 <div class="grid-panel">
   <div class="controls">
-    <input type="text" id="searchBox" placeholder="Search rooms...">
+    <input type="text" id="searchBox" placeholder="Search rooms &amp; desks on this floor...">
     <input type="date" id="bookingDate">
     <label class="toggle">
       <input type="checkbox" id="availableOnly">
@@ -448,8 +475,10 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <script>
-const ROOMS = __ROOMS_JSON__;
-const IMAGE_SIZE = __IMAGE_SIZE_JSON__;
+const FLOORS = __FLOORS_JSON__;
+let currentFloorIndex = 0;
+let ROOMS = FLOORS[currentFloorIndex].rooms;
+let IMAGE_SIZE = FLOORS[currentFloorIndex].image_size;
 const TIME_SLOTS = [
   '09:00-10:00', '10:00-11:00', '11:00-12:00', '12:00-13:00',
   '13:00-14:00', '14:00-15:00', '15:00-16:00', '16:00-17:00',
@@ -524,6 +553,8 @@ const PUBLIC_HOLIDAYS = [
 ];
 
 const mapWrap = document.getElementById('mapWrap');
+const floorplanImg = document.getElementById('floorplanImg');
+const floorSelect = document.getElementById('floorSelect');
 const scheduleTable = document.getElementById('scheduleTable');
 const searchBox = document.getElementById('searchBox');
 const availableOnlyBox = document.getElementById('availableOnly');
@@ -893,7 +924,7 @@ function renderGrid(filterText) {
   if (filtered.length === 0) {
     scheduleTable.innerHTML = '';
     document.getElementById('scheduleTable').insertAdjacentHTML('afterend',
-      '<div class="empty-state" id="emptyMsg">No rooms match your filters.</div>');
+      '<div class="empty-state" id="emptyMsg">No rooms or desks match your filters.</div>');
     return;
   }
   const existingEmpty = document.getElementById('emptyMsg');
@@ -901,7 +932,7 @@ function renderGrid(filterText) {
 
   const thead = document.createElement('thead');
   const headRow = document.createElement('tr');
-  headRow.innerHTML = '<th class="room-col">Room</th>' +
+  headRow.innerHTML = '<th class="room-col">Room / Desk</th>' +
     TIME_SLOTS.map(s => `<th>${s}</th>`).join('');
   thead.appendChild(headRow);
   scheduleTable.appendChild(thead);
@@ -992,8 +1023,33 @@ async function loadAccountInfo() {
   } catch (err) { /* not critical -- just leave the line blank */ }
 }
 
+function populateFloorSelect() {
+  floorSelect.innerHTML = FLOORS.map((floor, i) =>
+    `<option value="${i}">${floor.label}</option>`
+  ).join('');
+  floorSelect.value = currentFloorIndex;
+}
+
+// Switching floors swaps which rooms/desks are shown and clickable, but
+// bookings for the selected date are already loaded for every room across
+// every floor in one go (GET /api/bookings?date=... isn't room-scoped), so
+// this never needs a new fetch -- just re-render against the new floor.
+function switchFloor(index) {
+  currentFloorIndex = index;
+  const floor = FLOORS[currentFloorIndex];
+  ROOMS = floor.rooms;
+  IMAGE_SIZE = floor.image_size;
+  floorplanImg.src = floor.image;
+  selectedId = null;
+  closeMapPopover();
+  renderGrid(searchBox.value);
+  renderHotspots();
+}
+floorSelect.addEventListener('change', () => switchFloor(Number(floorSelect.value)));
+
 (async () => {
   loadAccountInfo();
+  populateFloorSelect();
   await loadBookingsForDate(dateInput.value);
   renderGrid('');
   renderHotspots();
@@ -1005,25 +1061,51 @@ async function loadAccountInfo() {
 
 
 def main():
-    with open(ROOMS_JSON, encoding="utf-8") as f:
+    with open(FLOORS_JSON, encoding="utf-8") as f:
         data = json.load(f)
 
-    rooms = data["rooms"]
-    mapped_count = sum(1 for r in rooms if "location_box" in r)
-    title = os.path.splitext(os.path.basename(data["source_image"]))[0].replace("_", " ").title()
+    floors_out = []
+    total_bookable = 0
+    for floor in data["floors"]:
+        # Only bookable items (rooms + desks) become clickable map/grid
+        # entries -- utility areas (Reception, Toilets, Stairs & Lift, ...)
+        # are real labels on the drawing but aren't bookable locations, so
+        # they're left out of the live app entirely rather than shown as
+        # dead hotspots.
+        bookable_rooms = [
+            {
+                "name": item["name"],
+                "location_box": item["box"],
+                # Reused by the existing per-room "wing" display/grouping
+                # code as-is (modal subtitle, grid section headers) -- here
+                # it's "Room" or "Desk" instead of an architectural wing.
+                "wing": "Desk" if item["kind"] == "desk" else "Room",
+            }
+            for item in floor["items"]
+            if item["bookable"]
+        ]
+        total_bookable += len(bookable_rooms)
+        floors_out.append({
+            "id": floor["floor_id"],
+            "label": floor["label"].title(),
+            "image": "/floorplans/" + floor["source_image"],
+            "image_size": floor["image_size"],
+            "rooms": bookable_rooms,
+        })
+
+    title = "Hot Desking"
 
     html = TEMPLATE
     html = html.replace("__TITLE__", title)
-    html = html.replace("__MAPPED_COUNT__", str(mapped_count))
-    html = html.replace("__TOTAL_COUNT__", str(len(rooms)))
-    html = html.replace("__IMAGE_PATH__", data["source_image"])
-    html = html.replace("__ROOMS_JSON__", json.dumps(rooms))
-    html = html.replace("__IMAGE_SIZE_JSON__", json.dumps(data["image_size"]))
+    html = html.replace("__FLOOR_COUNT__", str(len(floors_out)))
+    html = html.replace("__TOTAL_BOOKABLE__", str(total_bookable))
+    html = html.replace("__IMAGE_PATH__", floors_out[0]["image"])
+    html = html.replace("__FLOORS_JSON__", json.dumps(floors_out))
 
     with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
         f.write(html)
 
-    print(f"Wrote {OUTPUT_HTML} ({mapped_count}/{len(rooms)} rooms clickable on the map)")
+    print(f"Wrote {OUTPUT_HTML} ({len(floors_out)} floors, {total_bookable} bookable rooms & desks total)")
 
 
 if __name__ == "__main__":

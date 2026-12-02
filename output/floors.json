@@ -1,0 +1,3239 @@
+{
+  "source_dir": "_untrusted_new_floorplans",
+  "floors": [
+    {
+      "floor_id": 0,
+      "label": "GROUND FLOOR",
+      "source_image": "floor_00_ground.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "CLASSROOM G03",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1668,
+            "y0": 358,
+            "x1": 1933,
+            "y1": 441
+          }
+        },
+        {
+          "name": "MEETING ROOM G01",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 735,
+            "y0": 359,
+            "x1": 963,
+            "y1": 438
+          }
+        },
+        {
+          "name": "MEETING ROOM G02",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1235,
+            "y0": 359,
+            "x1": 1463,
+            "y1": 438
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "RECEPTION",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 229,
+            "y0": 382,
+            "x1": 470,
+            "y1": 416
+          }
+        },
+        {
+          "name": "CLASSROOM G04",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1566,
+            "y0": 833,
+            "x1": 1833,
+            "y1": 916
+          }
+        },
+        {
+          "name": "G-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 562,
+            "y0": 852,
+            "x1": 686,
+            "y1": 894
+          }
+        },
+        {
+          "name": "G-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 893,
+            "y0": 855,
+            "x1": 1015,
+            "y1": 890
+          }
+        },
+        {
+          "name": "G-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 234,
+            "y0": 856,
+            "x1": 355,
+            "y1": 890
+          }
+        },
+        {
+          "name": "G-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1223,
+            "y0": 856,
+            "x1": 1346,
+            "y1": 890
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1091
+          }
+        },
+        {
+          "name": "G-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 233,
+            "y0": 1045,
+            "x1": 355,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "G-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 564,
+            "y0": 1045,
+            "x1": 685,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "G-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 893,
+            "y0": 1045,
+            "x1": 1014,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "G-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1223,
+            "y0": 1045,
+            "x1": 1345,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "PANTRY",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1615,
+            "y0": 1204,
+            "x1": 1785,
+            "y1": 1242
+          }
+        },
+        {
+          "name": "G-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 563,
+            "y0": 1234,
+            "x1": 686,
+            "y1": 1272
+          }
+        },
+        {
+          "name": "G-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 233,
+            "y0": 1236,
+            "x1": 354,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "G-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 893,
+            "y0": 1236,
+            "x1": 1015,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "G-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1223,
+            "y0": 1236,
+            "x1": 1345,
+            "y1": 1271
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 1,
+      "label": "LEVEL 1",
+      "source_image": "floor_01_level1.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "COMPUTER LAB 101",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 229,
+            "y0": 357,
+            "x1": 470,
+            "y1": 438
+          }
+        },
+        {
+          "name": "DISCUSSION ROOM 104",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1668,
+            "y0": 357,
+            "x1": 1933,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 102",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 716,
+            "y0": 358,
+            "x1": 982,
+            "y1": 442
+          }
+        },
+        {
+          "name": "CLASSROOM 103",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 441
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 105",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1578,
+            "y0": 832,
+            "x1": 1823,
+            "y1": 913
+          }
+        },
+        {
+          "name": "1-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 856,
+            "x1": 353,
+            "y1": 891
+          }
+        },
+        {
+          "name": "1-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 567,
+            "y0": 856,
+            "x1": 683,
+            "y1": 891
+          }
+        },
+        {
+          "name": "1-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 896,
+            "y0": 856,
+            "x1": 1013,
+            "y1": 891
+          }
+        },
+        {
+          "name": "1-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1227,
+            "y0": 856,
+            "x1": 1344,
+            "y1": 891
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1091
+          }
+        },
+        {
+          "name": "1-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1044,
+            "x1": 1013,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "1-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1045,
+            "x1": 353,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "1-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 567,
+            "y0": 1046,
+            "x1": 684,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "1-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1227,
+            "y0": 1046,
+            "x1": 1344,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "STORE ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1627,
+            "y0": 1182,
+            "x1": 1772,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "1-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1236,
+            "x1": 352,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "1-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 567,
+            "y0": 1236,
+            "x1": 683,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "1-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 896,
+            "y0": 1236,
+            "x1": 1013,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "1-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1226,
+            "y0": 1236,
+            "x1": 1344,
+            "y1": 1271
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 2,
+      "label": "LEVEL 2",
+      "source_image": "floor_02_level2.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "SEMINAR ROOM 202",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 737,
+            "y0": 356,
+            "x1": 961,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 203",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 441
+          }
+        },
+        {
+          "name": "LECTURE HALL 201",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 248,
+            "y0": 359,
+            "x1": 450,
+            "y1": 438
+          }
+        },
+        {
+          "name": "MEETING ROOM 204",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1687,
+            "y0": 359,
+            "x1": 1913,
+            "y1": 438
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 205",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1578,
+            "y0": 832,
+            "x1": 1822,
+            "y1": 913
+          }
+        },
+        {
+          "name": "2-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 234,
+            "y0": 854,
+            "x1": 354,
+            "y1": 892
+          }
+        },
+        {
+          "name": "2-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 854,
+            "x1": 684,
+            "y1": 892
+          }
+        },
+        {
+          "name": "2-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 894,
+            "y0": 854,
+            "x1": 1014,
+            "y1": 892
+          }
+        },
+        {
+          "name": "2-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 854,
+            "x1": 1345,
+            "y1": 892
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1090
+          }
+        },
+        {
+          "name": "2-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 234,
+            "y0": 1044,
+            "x1": 354,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "2-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 1044,
+            "x1": 685,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "2-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1044,
+            "x1": 1013,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "2-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1044,
+            "x1": 1344,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "PANTRY",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1615,
+            "y0": 1204,
+            "x1": 1785,
+            "y1": 1242
+          }
+        },
+        {
+          "name": "2-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 234,
+            "y0": 1233,
+            "x1": 353,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "2-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 894,
+            "y0": 1233,
+            "x1": 1014,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "2-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 1234,
+            "x1": 684,
+            "y1": 1272
+          }
+        },
+        {
+          "name": "2-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1234,
+            "x1": 1345,
+            "y1": 1272
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 3,
+      "label": "LEVEL 3",
+      "source_image": "floor_03_level3.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "STUDY ROOM 303",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1237,
+            "y0": 356,
+            "x1": 1461,
+            "y1": 438
+          }
+        },
+        {
+          "name": "DISCUSSION ROOM 304",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1668,
+            "y0": 357,
+            "x1": 1933,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 301",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 217,
+            "y0": 358,
+            "x1": 482,
+            "y1": 441
+          }
+        },
+        {
+          "name": "CLASSROOM 302",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 716,
+            "y0": 358,
+            "x1": 981,
+            "y1": 441
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "TUTORIAL ROOM 305",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1587,
+            "y0": 834,
+            "x1": 1811,
+            "y1": 912
+          }
+        },
+        {
+          "name": "3-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 852,
+            "x1": 1344,
+            "y1": 892
+          }
+        },
+        {
+          "name": "3-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 854,
+            "x1": 684,
+            "y1": 892
+          }
+        },
+        {
+          "name": "3-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 855,
+            "x1": 353,
+            "y1": 890
+          }
+        },
+        {
+          "name": "3-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 855,
+            "x1": 1012,
+            "y1": 890
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1093
+          }
+        },
+        {
+          "name": "3-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 1044,
+            "x1": 684,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "3-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1044,
+            "x1": 1342,
+            "y1": 1079
+          }
+        },
+        {
+          "name": "3-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1045,
+            "x1": 353,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "3-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1045,
+            "x1": 1012,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "PRINT ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1631,
+            "y0": 1183,
+            "x1": 1768,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "3-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1234,
+            "x1": 352,
+            "y1": 1269
+          }
+        },
+        {
+          "name": "3-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 894,
+            "y0": 1234,
+            "x1": 1014,
+            "y1": 1272
+          }
+        },
+        {
+          "name": "3-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1234,
+            "x1": 1345,
+            "y1": 1272
+          }
+        },
+        {
+          "name": "3-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 566,
+            "y0": 1236,
+            "x1": 683,
+            "y1": 1271
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 4,
+      "label": "LEVEL 4",
+      "source_image": "floor_04_level4.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "SCIENCE LAB 401",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 257,
+            "y0": 356,
+            "x1": 442,
+            "y1": 438
+          }
+        },
+        {
+          "name": "PREP ROOM 402",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 737,
+            "y0": 357,
+            "x1": 961,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 403",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 441
+          }
+        },
+        {
+          "name": "MEETING ROOM 404",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1687,
+            "y0": 359,
+            "x1": 1913,
+            "y1": 438
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 405",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1578,
+            "y0": 832,
+            "x1": 1823,
+            "y1": 913
+          }
+        },
+        {
+          "name": "4-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 235,
+            "y0": 856,
+            "x1": 353,
+            "y1": 890
+          }
+        },
+        {
+          "name": "4-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 856,
+            "x1": 683,
+            "y1": 891
+          }
+        },
+        {
+          "name": "4-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 856,
+            "x1": 1013,
+            "y1": 891
+          }
+        },
+        {
+          "name": "4-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1226,
+            "y0": 856,
+            "x1": 1344,
+            "y1": 891
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1091
+          }
+        },
+        {
+          "name": "4-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 234,
+            "y0": 1041,
+            "x1": 354,
+            "y1": 1083
+          }
+        },
+        {
+          "name": "4-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 894,
+            "y0": 1044,
+            "x1": 1013,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "4-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 566,
+            "y0": 1046,
+            "x1": 684,
+            "y1": 1081
+          }
+        },
+        {
+          "name": "4-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1226,
+            "y0": 1046,
+            "x1": 1344,
+            "y1": 1081
+          }
+        },
+        {
+          "name": "STORE ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1627,
+            "y0": 1182,
+            "x1": 1772,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "4-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1235,
+            "x1": 1014,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "4-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 235,
+            "y0": 1236,
+            "x1": 352,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "4-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 1236,
+            "x1": 683,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "4-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1236,
+            "x1": 1344,
+            "y1": 1271
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 5,
+      "label": "LEVEL 5",
+      "source_image": "floor_05_level5.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "DISCUSSION ROOM 504",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1668,
+            "y0": 357,
+            "x1": 1933,
+            "y1": 438
+          }
+        },
+        {
+          "name": "COMPUTER LAB 501",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 229,
+            "y0": 358,
+            "x1": 470,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 502",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 716,
+            "y0": 358,
+            "x1": 982,
+            "y1": 441
+          }
+        },
+        {
+          "name": "CLASSROOM 503",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 441
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 505",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1578,
+            "y0": 832,
+            "x1": 1822,
+            "y1": 913
+          }
+        },
+        {
+          "name": "5-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1224,
+            "y0": 852,
+            "x1": 1345,
+            "y1": 894
+          }
+        },
+        {
+          "name": "5-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 235,
+            "y0": 854,
+            "x1": 354,
+            "y1": 892
+          }
+        },
+        {
+          "name": "5-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 854,
+            "x1": 684,
+            "y1": 892
+          }
+        },
+        {
+          "name": "5-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 854,
+            "x1": 1013,
+            "y1": 892
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1093
+          }
+        },
+        {
+          "name": "5-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 1044,
+            "x1": 682,
+            "y1": 1079
+          }
+        },
+        {
+          "name": "5-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 894,
+            "y0": 1044,
+            "x1": 1013,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "5-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1044,
+            "x1": 1342,
+            "y1": 1079
+          }
+        },
+        {
+          "name": "5-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1045,
+            "x1": 353,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "STORE ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1627,
+            "y0": 1182,
+            "x1": 1772,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "5-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1234,
+            "x1": 1345,
+            "y1": 1272
+          }
+        },
+        {
+          "name": "5-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1236,
+            "x1": 352,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "5-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 566,
+            "y0": 1236,
+            "x1": 683,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "5-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1236,
+            "x1": 1013,
+            "y1": 1271
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 6,
+      "label": "LEVEL 6",
+      "source_image": "floor_06_level6.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "SEMINAR ROOM 602",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 737,
+            "y0": 356,
+            "x1": 961,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 603",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 441
+          }
+        },
+        {
+          "name": "LECTURE HALL 601",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 248,
+            "y0": 359,
+            "x1": 450,
+            "y1": 438
+          }
+        },
+        {
+          "name": "MEETING ROOM 604",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1687,
+            "y0": 359,
+            "x1": 1913,
+            "y1": 438
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 605",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1578,
+            "y0": 832,
+            "x1": 1822,
+            "y1": 913
+          }
+        },
+        {
+          "name": "6-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 235,
+            "y0": 854,
+            "x1": 354,
+            "y1": 892
+          }
+        },
+        {
+          "name": "6-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 567,
+            "y0": 856,
+            "x1": 683,
+            "y1": 891
+          }
+        },
+        {
+          "name": "6-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 896,
+            "y0": 856,
+            "x1": 1012,
+            "y1": 891
+          }
+        },
+        {
+          "name": "6-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1227,
+            "y0": 856,
+            "x1": 1344,
+            "y1": 891
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1091
+          }
+        },
+        {
+          "name": "6-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1044,
+            "x1": 1013,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "6-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1044,
+            "x1": 1344,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "6-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1045,
+            "x1": 353,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "6-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 567,
+            "y0": 1045,
+            "x1": 684,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "PANTRY",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1615,
+            "y0": 1204,
+            "x1": 1785,
+            "y1": 1242
+          }
+        },
+        {
+          "name": "6-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1224,
+            "y0": 1233,
+            "x1": 1344,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "6-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 566,
+            "y0": 1234,
+            "x1": 684,
+            "y1": 1272
+          }
+        },
+        {
+          "name": "6-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1236,
+            "x1": 352,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "6-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 896,
+            "y0": 1236,
+            "x1": 1013,
+            "y1": 1271
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 7,
+      "label": "LEVEL 7",
+      "source_image": "floor_07_level7.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "STUDY ROOM 703",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1237,
+            "y0": 356,
+            "x1": 1461,
+            "y1": 438
+          }
+        },
+        {
+          "name": "DISCUSSION ROOM 704",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1668,
+            "y0": 357,
+            "x1": 1933,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 701",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 217,
+            "y0": 358,
+            "x1": 482,
+            "y1": 442
+          }
+        },
+        {
+          "name": "CLASSROOM 702",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 716,
+            "y0": 358,
+            "x1": 982,
+            "y1": 442
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "TUTORIAL ROOM 705",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1587,
+            "y0": 834,
+            "x1": 1811,
+            "y1": 912
+          }
+        },
+        {
+          "name": "7-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 234,
+            "y0": 854,
+            "x1": 354,
+            "y1": 892
+          }
+        },
+        {
+          "name": "7-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 564,
+            "y0": 854,
+            "x1": 684,
+            "y1": 892
+          }
+        },
+        {
+          "name": "7-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 894,
+            "y0": 854,
+            "x1": 1013,
+            "y1": 892
+          }
+        },
+        {
+          "name": "7-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 856,
+            "x1": 1344,
+            "y1": 891
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1091
+          }
+        },
+        {
+          "name": "7-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 564,
+            "y0": 1044,
+            "x1": 684,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "7-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 894,
+            "y0": 1044,
+            "x1": 1013,
+            "y1": 1082
+          }
+        },
+        {
+          "name": "7-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 235,
+            "y0": 1045,
+            "x1": 353,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "7-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1045,
+            "x1": 1343,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "PRINT ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1631,
+            "y0": 1183,
+            "x1": 1768,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "7-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1223,
+            "y0": 1233,
+            "x1": 1344,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "7-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 234,
+            "y0": 1234,
+            "x1": 353,
+            "y1": 1272
+          }
+        },
+        {
+          "name": "7-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 1234,
+            "x1": 684,
+            "y1": 1272
+          }
+        },
+        {
+          "name": "7-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 894,
+            "y0": 1234,
+            "x1": 1014,
+            "y1": 1272
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 8,
+      "label": "LEVEL 8",
+      "source_image": "floor_08_level8.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "SCIENCE LAB 801",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 258,
+            "y0": 357,
+            "x1": 443,
+            "y1": 438
+          }
+        },
+        {
+          "name": "PREP ROOM 802",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 737,
+            "y0": 357,
+            "x1": 961,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 803",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 441
+          }
+        },
+        {
+          "name": "MEETING ROOM 804",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1687,
+            "y0": 359,
+            "x1": 1913,
+            "y1": 438
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 805",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1578,
+            "y0": 832,
+            "x1": 1822,
+            "y1": 913
+          }
+        },
+        {
+          "name": "8-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 854,
+            "x1": 684,
+            "y1": 892
+          }
+        },
+        {
+          "name": "8-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 855,
+            "x1": 353,
+            "y1": 890
+          }
+        },
+        {
+          "name": "8-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 896,
+            "y0": 855,
+            "x1": 1012,
+            "y1": 890
+          }
+        },
+        {
+          "name": "8-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1226,
+            "y0": 856,
+            "x1": 1344,
+            "y1": 891
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1093
+          }
+        },
+        {
+          "name": "8-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 1044,
+            "x1": 683,
+            "y1": 1079
+          }
+        },
+        {
+          "name": "8-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1224,
+            "y0": 1044,
+            "x1": 1342,
+            "y1": 1079
+          }
+        },
+        {
+          "name": "8-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1045,
+            "x1": 353,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "8-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1045,
+            "x1": 1012,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "STORE ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1627,
+            "y0": 1182,
+            "x1": 1772,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "8-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 1234,
+            "x1": 1344,
+            "y1": 1272
+          }
+        },
+        {
+          "name": "8-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1235,
+            "x1": 1013,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "8-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1236,
+            "x1": 352,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "8-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 566,
+            "y0": 1236,
+            "x1": 683,
+            "y1": 1271
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 9,
+      "label": "LEVEL 9",
+      "source_image": "floor_09_level9.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "DISCUSSION ROOM 904",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1668,
+            "y0": 357,
+            "x1": 1932,
+            "y1": 438
+          }
+        },
+        {
+          "name": "COMPUTER LAB 901",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 229,
+            "y0": 358,
+            "x1": 470,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 902",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 716,
+            "y0": 358,
+            "x1": 981,
+            "y1": 441
+          }
+        },
+        {
+          "name": "CLASSROOM 903",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 441
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 905",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1578,
+            "y0": 832,
+            "x1": 1822,
+            "y1": 913
+          }
+        },
+        {
+          "name": "9-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 564,
+            "y0": 852,
+            "x1": 684,
+            "y1": 894
+          }
+        },
+        {
+          "name": "9-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 235,
+            "y0": 855,
+            "x1": 353,
+            "y1": 890
+          }
+        },
+        {
+          "name": "9-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 855,
+            "x1": 1012,
+            "y1": 890
+          }
+        },
+        {
+          "name": "9-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1225,
+            "y0": 856,
+            "x1": 1344,
+            "y1": 891
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1093
+          }
+        },
+        {
+          "name": "9-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 1044,
+            "x1": 683,
+            "y1": 1079
+          }
+        },
+        {
+          "name": "9-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1224,
+            "y0": 1044,
+            "x1": 1342,
+            "y1": 1079
+          }
+        },
+        {
+          "name": "9-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1045,
+            "x1": 353,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "9-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1045,
+            "x1": 1012,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "STORE ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1627,
+            "y0": 1182,
+            "x1": 1772,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "9-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1224,
+            "y0": 1235,
+            "x1": 1342,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "9-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 236,
+            "y0": 1236,
+            "x1": 352,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "9-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 565,
+            "y0": 1236,
+            "x1": 683,
+            "y1": 1271
+          }
+        },
+        {
+          "name": "9-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 895,
+            "y0": 1236,
+            "x1": 1013,
+            "y1": 1271
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 10,
+      "label": "LEVEL 10",
+      "source_image": "floor_10_level10.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "SEMINAR ROOM 1002",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 723,
+            "y0": 356,
+            "x1": 973,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 1003",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 440
+          }
+        },
+        {
+          "name": "LECTURE HALL 1001",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 235,
+            "y0": 359,
+            "x1": 463,
+            "y1": 438
+          }
+        },
+        {
+          "name": "MEETING ROOM 1004",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1674,
+            "y0": 359,
+            "x1": 1925,
+            "y1": 438
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 1005",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1564,
+            "y0": 832,
+            "x1": 1835,
+            "y1": 913
+          }
+        },
+        {
+          "name": "10-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 856,
+            "x1": 365,
+            "y1": 890
+          }
+        },
+        {
+          "name": "10-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 856,
+            "x1": 694,
+            "y1": 890
+          }
+        },
+        {
+          "name": "10-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 856,
+            "x1": 1024,
+            "y1": 890
+          }
+        },
+        {
+          "name": "10-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 856,
+            "x1": 1356,
+            "y1": 890
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1093
+          }
+        },
+        {
+          "name": "10-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 1046,
+            "x1": 364,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "10-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 1046,
+            "x1": 695,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "10-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 1046,
+            "x1": 1024,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "10-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 1046,
+            "x1": 1355,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "PANTRY",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1615,
+            "y0": 1204,
+            "x1": 1785,
+            "y1": 1242
+          }
+        },
+        {
+          "name": "10-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 1236,
+            "x1": 364,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "10-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 1236,
+            "x1": 695,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "10-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 1236,
+            "x1": 1025,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "10-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 1236,
+            "x1": 1355,
+            "y1": 1270
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 11,
+      "label": "LEVEL 11",
+      "source_image": "floor_11_level11.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "STUDY ROOM 1103",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1224,
+            "y0": 356,
+            "x1": 1475,
+            "y1": 439
+          }
+        },
+        {
+          "name": "DISCUSSION ROOM 1104",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1668,
+            "y0": 357,
+            "x1": 1932,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 1101",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 217,
+            "y0": 358,
+            "x1": 482,
+            "y1": 441
+          }
+        },
+        {
+          "name": "CLASSROOM 1102",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 716,
+            "y0": 358,
+            "x1": 981,
+            "y1": 441
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "TUTORIAL ROOM 1105",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1574,
+            "y0": 834,
+            "x1": 1824,
+            "y1": 912
+          }
+        },
+        {
+          "name": "11-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 224,
+            "y0": 856,
+            "x1": 365,
+            "y1": 890
+          }
+        },
+        {
+          "name": "11-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 856,
+            "x1": 694,
+            "y1": 890
+          }
+        },
+        {
+          "name": "11-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 856,
+            "x1": 1024,
+            "y1": 890
+          }
+        },
+        {
+          "name": "11-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1214,
+            "y0": 856,
+            "x1": 1356,
+            "y1": 890
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1093
+          }
+        },
+        {
+          "name": "11-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 1045,
+            "x1": 1024,
+            "y1": 1079
+          }
+        },
+        {
+          "name": "11-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 1046,
+            "x1": 364,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "11-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 1046,
+            "x1": 695,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "11-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 1046,
+            "x1": 1355,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "PRINT ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1631,
+            "y0": 1183,
+            "x1": 1768,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "11-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 1236,
+            "x1": 364,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "11-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 1236,
+            "x1": 695,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "11-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 1236,
+            "x1": 1025,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "11-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 1236,
+            "x1": 1355,
+            "y1": 1270
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 12,
+      "label": "LEVEL 12",
+      "source_image": "floor_12_level12.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "SCIENCE LAB 1201",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 248,
+            "y0": 357,
+            "x1": 449,
+            "y1": 438
+          }
+        },
+        {
+          "name": "PREP ROOM 1202",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 723,
+            "y0": 357,
+            "x1": 973,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 1203",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 440
+          }
+        },
+        {
+          "name": "MEETING ROOM 1204",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1674,
+            "y0": 359,
+            "x1": 1925,
+            "y1": 438
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 1205",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1564,
+            "y0": 832,
+            "x1": 1835,
+            "y1": 913
+          }
+        },
+        {
+          "name": "12-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 856,
+            "x1": 365,
+            "y1": 890
+          }
+        },
+        {
+          "name": "12-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 856,
+            "x1": 694,
+            "y1": 890
+          }
+        },
+        {
+          "name": "12-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 856,
+            "x1": 1024,
+            "y1": 890
+          }
+        },
+        {
+          "name": "12-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 856,
+            "x1": 1356,
+            "y1": 890
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1093
+          }
+        },
+        {
+          "name": "12-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 1046,
+            "x1": 364,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "12-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 1046,
+            "x1": 695,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "12-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 1046,
+            "x1": 1024,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "12-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 1046,
+            "x1": 1355,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "STORE ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1627,
+            "y0": 1182,
+            "x1": 1772,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "12-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 1236,
+            "x1": 364,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "12-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 1236,
+            "x1": 695,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "12-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 1236,
+            "x1": 1025,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "12-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 1236,
+            "x1": 1355,
+            "y1": 1270
+          }
+        }
+      ]
+    },
+    {
+      "floor_id": 13,
+      "label": "LEVEL 13",
+      "source_image": "floor_13_level13.png",
+      "image_size": {
+        "width": 2400,
+        "height": 1560
+      },
+      "items": [
+        {
+          "name": "DISCUSSION ROOM 1304",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1668,
+            "y0": 357,
+            "x1": 1932,
+            "y1": 438
+          }
+        },
+        {
+          "name": "COMPUTER LAB 1301",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 229,
+            "y0": 358,
+            "x1": 470,
+            "y1": 438
+          }
+        },
+        {
+          "name": "CLASSROOM 1302",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 716,
+            "y0": 358,
+            "x1": 981,
+            "y1": 441
+          }
+        },
+        {
+          "name": "CLASSROOM 1303",
+          "kind": "room",
+          "bookable": true,
+          "box": {
+            "x0": 1216,
+            "y0": 358,
+            "x1": 1481,
+            "y1": 440
+          }
+        },
+        {
+          "name": "TOILETS",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2058,
+            "y0": 380,
+            "x1": 2238,
+            "y1": 418
+          }
+        },
+        {
+          "name": "STAFF OFFICE 1305",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1564,
+            "y0": 832,
+            "x1": 1835,
+            "y1": 913
+          }
+        },
+        {
+          "name": "13-D01",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 856,
+            "x1": 365,
+            "y1": 890
+          }
+        },
+        {
+          "name": "13-D02",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 856,
+            "x1": 694,
+            "y1": 890
+          }
+        },
+        {
+          "name": "13-D03",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 856,
+            "x1": 1024,
+            "y1": 890
+          }
+        },
+        {
+          "name": "13-D04",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 856,
+            "x1": 1356,
+            "y1": 890
+          }
+        },
+        {
+          "name": "STAIRS & LIFT",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 2023,
+            "y0": 1007,
+            "x1": 2176,
+            "y1": 1093
+          }
+        },
+        {
+          "name": "13-D05",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 1046,
+            "x1": 364,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "13-D06",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 1046,
+            "x1": 695,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "13-D07",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 1046,
+            "x1": 1024,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "13-D08",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 1046,
+            "x1": 1355,
+            "y1": 1080
+          }
+        },
+        {
+          "name": "STORE ROOM",
+          "kind": "room",
+          "bookable": false,
+          "box": {
+            "x0": 1627,
+            "y0": 1182,
+            "x1": 1772,
+            "y1": 1265
+          }
+        },
+        {
+          "name": "13-D09",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 225,
+            "y0": 1236,
+            "x1": 364,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "13-D10",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 555,
+            "y0": 1236,
+            "x1": 695,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "13-D11",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 885,
+            "y0": 1236,
+            "x1": 1025,
+            "y1": 1270
+          }
+        },
+        {
+          "name": "13-D12",
+          "kind": "desk",
+          "bookable": true,
+          "box": {
+            "x0": 1215,
+            "y0": 1236,
+            "x1": 1355,
+            "y1": 1270
+          }
+        }
+      ]
+    }
+  ]
+}
