@@ -430,6 +430,7 @@ TEMPLATE = """<!DOCTYPE html>
   <nav class="navbar">
     <a href="/">Map</a>
     <a href="/overview">View all bookings</a>
+    <a href="/floorplan.png" target="_blank" rel="noopener">Campus Map (reference)</a>
   </nav>
   <div class="header-body">
     <p>__FLOOR_COUNT__ floors, __TOTAL_BOOKABLE__ bookable rooms &amp; desks in total -- pick a floor, then click a box to book it, per time slot.</p>
