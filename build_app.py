@@ -33,15 +33,16 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>__TITLE__ - Campus Map</title>
+<title>__TITLE__</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #1c1517;
     --muted: #6b7280;
     --border: #e9e7ea;
+    --border-strong: #c7c3c7;
     --accent: #a6192e;
     --accent-hover: #841321;
     --accent-bg: #fbe9ea;
@@ -54,7 +55,7 @@ TEMPLATE = """<!DOCTYPE html>
     --unavailable: #dc2626;
     --unavailable-bg: #f3c6c6;
     --unavailable-bg-hover: #edb0b0;
-    --font-heading: 'Lora', Georgia, serif;
+    --font-heading: 'Poppins', 'Inter', -apple-system, sans-serif;
     --font-body: 'Inter', -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     --radius-sm: 8px;
     --radius-md: 10px;
@@ -80,7 +81,7 @@ TEMPLATE = """<!DOCTYPE html>
     flex-wrap: wrap;
     padding: 16px 24px;
   }
-  .topbar h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; color: var(--accent); }
+  .topbar h1 { margin: 0; font-weight: 800; font-size: 21px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
   #accountInfo { color: var(--muted); font-size: 13px; }
   #accountInfo a { color: var(--accent); font-weight: 600; text-decoration: none; }
   #accountInfo a:hover { text-decoration: underline; }
@@ -228,7 +229,7 @@ TEMPLATE = """<!DOCTYPE html>
   }
   .grid-scroll { overflow-x: auto; border-radius: var(--radius-sm); }
   table.schedule { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; }
-  table.schedule th, table.schedule td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+  table.schedule th, table.schedule td { border-bottom: 1px solid var(--border-strong); border-right: 1px solid var(--border-strong); }
   table.schedule thead th {
     position: sticky;
     top: 0;
@@ -471,7 +472,7 @@ TEMPLATE = """<!DOCTYPE html>
 <body>
 <header>
   <div class="topbar">
-    <h1>__TITLE__ &mdash; Campus Map</h1>
+    <h1>__TITLE__</h1>
     <span id="accountInfo"></span>
   </div>
   <nav class="navbar">
@@ -1153,7 +1154,7 @@ def main():
             "rooms": bookable_rooms,
         })
 
-    title = "Hot Desking"
+    title = "Campus Spaces"
 
     html = TEMPLATE
     html = html.replace("__TITLE__", title)
