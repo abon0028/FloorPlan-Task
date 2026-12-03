@@ -64,6 +64,9 @@ TEMPLATE = """<!DOCTYPE html>
     --unavailable: #dc2626;
     --unavailable-bg: #f3c6c6;
     --unavailable-bg-hover: #edb0b0;
+    --warn-bg: #fef3c7;
+    --warn-text: #92400e;
+    --warn-border: #fde68a;
     --font-heading: 'Poppins', 'Inter', -apple-system, sans-serif;
     --font-body: 'Inter', -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     --radius-sm: 8px;
@@ -98,6 +101,9 @@ TEMPLATE = """<!DOCTYPE html>
     --unavailable: #f87171;
     --unavailable-bg: #3a1618;
     --unavailable-bg-hover: #471b1e;
+    --warn-bg: #3a2f0d;
+    --warn-text: #fbd776;
+    --warn-border: #5c4d14;
     --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px rgba(0,0,0,0.35);
     --shadow-pop: 0 20px 45px rgba(0,0,0,0.5);
   }
@@ -274,9 +280,9 @@ TEMPLATE = """<!DOCTYPE html>
     white-space: nowrap;
   }
   .closed-notice {
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fde68a;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border: 1px solid var(--warn-border);
     border-radius: var(--radius-sm);
     padding: 9px 14px;
     font-size: 13px;

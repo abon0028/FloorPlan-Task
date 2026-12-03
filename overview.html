@@ -24,6 +24,7 @@
     --accent-hover: #841321;
     --accent-bg: #fbe9ea;
     --available: #16a34a;
+    --available-bg: #ecfdf5;
     --yours: #d97706;
     --unavailable: #dc2626;
     --font-heading: 'Poppins', 'Inter', -apple-system, sans-serif;
@@ -45,6 +46,7 @@
     --accent-hover: #ff7a8f;
     --accent-bg: #3a1f24;
     --available: #4ade80;
+    --available-bg: #163a22;
     --yours: #fbbf24;
     --unavailable: #f87171;
     --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px rgba(0,0,0,0.35);
@@ -172,7 +174,7 @@
   tbody tr { transition: background var(--ease); }
   tbody tr:hover { background: var(--surface-alt); }
   .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-  .badge.upcoming { background: #ecfdf5; color: var(--available); }
+  .badge.upcoming { background: var(--available-bg); color: var(--available); }
   .badge.past { background: var(--surface-alt); color: var(--muted); }
   .cancel-btn {
     background: var(--unavailable);
