@@ -4,11 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bookings Overview - Campus Spaces</title>
+<script>
+(function () {
+  if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
+    --page-bg: #f6f4f5;
+    --surface: #ffffff;
+    --surface-alt: #f8f7f8;
     --ink: #1c1517;
     --muted: #6b7280;
     --border: #e9e7ea;
@@ -26,14 +34,43 @@
     --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 10px 30px rgba(15,23,42,0.06);
     --ease: 0.15s ease;
   }
+  [data-theme="dark"] {
+    --page-bg: #121016;
+    --surface: #1c181e;
+    --surface-alt: #242026;
+    --ink: #f1eef1;
+    --muted: #a39da3;
+    --border: #322d35;
+    --accent: #ff5a72;
+    --accent-hover: #ff7a8f;
+    --accent-bg: #3a1f24;
+    --available: #4ade80;
+    --yours: #fbbf24;
+    --unavailable: #f87171;
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px rgba(0,0,0,0.35);
+  }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: var(--font-body);
     color: var(--ink);
-    background: #f6f4f5;
+    background: var(--page-bg);
     padding: 0 24px 24px;
+    transition: background var(--ease), color var(--ease);
   }
+  .theme-toggle {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: background var(--ease), transform var(--ease);
+  }
+  .theme-toggle:hover { transform: translateY(-1px); }
   body::before {
     content: '';
     display: block;
@@ -51,9 +88,32 @@
   h1 { font-weight: 800; font-size: 20px; margin: 10px 0 4px; letter-spacing: 0.03em; text-transform: uppercase; }
   .sub { color: var(--muted); font-size: 13px; margin: 0; }
 
+  .reminder-banner {
+    margin-top: 16px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .reminder-banner button {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+  }
   .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
   .stat-card {
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
@@ -76,7 +136,7 @@
   .stat-card .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
   .top-rooms {
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
@@ -86,7 +146,7 @@
   .top-rooms h2 { font-size: 14px; margin: 0 0 10px; }
   .bar-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }
   .bar-row .room-name { width: 220px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar-track { flex: 1; background: #f1f0f1; border-radius: 999px; height: 10px; overflow: hidden; }
+  .bar-track { flex: 1; background: var(--surface-alt); border-radius: 999px; height: 10px; overflow: hidden; }
   .bar-fill { background: var(--accent); height: 100%; border-radius: 999px; }
   .bar-count { width: 24px; text-align: right; color: var(--muted); flex-shrink: 0; }
 
@@ -98,20 +158,22 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     font-size: 14px;
+    background: var(--surface);
+    color: var(--ink);
     transition: border-color var(--ease), box-shadow var(--ease);
   }
   .controls input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
   .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 
-  table { width: 100%; border-collapse: collapse; background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
   th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
-  th { background: #f8f7f8; color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+  th { background: var(--surface-alt); color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
   tr:last-child td { border-bottom: none; }
   tbody tr { transition: background var(--ease); }
-  tbody tr:hover { background: #faf9fa; }
+  tbody tr:hover { background: var(--surface-alt); }
   .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
   .badge.upcoming { background: #ecfdf5; color: var(--available); }
-  .badge.past { background: #f1f0f1; color: var(--muted); }
+  .badge.past { background: var(--surface-alt); color: var(--muted); }
   .cancel-btn {
     background: var(--unavailable);
     color: white;
@@ -141,12 +203,18 @@
 <body>
 <div class="wrap">
   <header>
+    <button type="button" class="theme-toggle" id="themeToggle" title="Toggle dark mode" style="float:right;">&#127769;</button>
     <span id="accountInfo"></span>
     <a href="/">&larr; Back to map</a>
     <a href="/floorplan.png" target="_blank" rel="noopener">Campus Map (reference)</a>
     <h1>Bookings Overview</h1>
     <p class="sub">The stats below cover everyone's bookings; the list further down shows only your own.</p>
   </header>
+
+  <div class="reminder-banner" id="reminderBanner" style="display:none">
+    <span id="reminderText"></span>
+    <button type="button" id="reminderDismiss" title="Dismiss">&times;</button>
+  </div>
 
   <div class="stats" id="statCards"></div>
   <div class="top-rooms">
@@ -195,6 +263,23 @@ async function loadBookings() {
   if (!res.ok) throw new Error('server returned ' + res.status);
   ALL_BOOKINGS = await res.json();
 }
+
+const themeToggle = document.getElementById('themeToggle');
+function updateThemeToggleIcon() {
+  themeToggle.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+}
+themeToggle.addEventListener('click', () => {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  if (isDark) {
+    delete document.documentElement.dataset.theme;
+    localStorage.setItem('theme', 'light');
+  } else {
+    document.documentElement.dataset.theme = 'dark';
+    localStorage.setItem('theme', 'dark');
+  }
+  updateThemeToggleIcon();
+});
+updateThemeToggleIcon();
 
 async function loadAccountInfo() {
   try {
@@ -306,11 +391,47 @@ function renderTable() {
   });
 }
 
+// See build_app.py's identical reminder banner for why this is purely
+// client-side (computed from bookings already loaded here) rather than a
+// scheduled email: no background scheduler exists in this hosting setup.
+const REMINDER_WINDOW_MINUTES = 60;
+
+function checkUpcomingReminders() {
+  const banner = document.getElementById('reminderBanner');
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  let dismissed;
+  try { dismissed = JSON.parse(sessionStorage.getItem('dismissedReminders') || '[]'); }
+  catch (err) { dismissed = []; }
+
+  const toMinutes = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const upcoming = ALL_BOOKINGS
+    .filter(b => b.mine && b.date === todayStr() && !dismissed.includes(b.group_id))
+    .map(b => ({ ...b, startMinutes: toMinutes(b.startTime), endMinutes: toMinutes(b.endTime) }))
+    .filter(b => b.endMinutes > nowMinutes && b.startMinutes <= nowMinutes + REMINDER_WINDOW_MINUTES)
+    .sort((a, b) => a.startMinutes - b.startMinutes);
+
+  if (upcoming.length === 0) { banner.style.display = 'none'; return; }
+
+  const next = upcoming[0];
+  const statusText = next.startMinutes <= nowMinutes ? 'is happening now' : ('starts at ' + next.startTime);
+  const extra = upcoming.length > 1 ? ' (+' + (upcoming.length - 1) + ' more today)' : '';
+  document.getElementById('reminderText').innerHTML =
+    '&#9200; Reminder: your booking for <strong>' + escapeHtml(next.room) + '</strong> ' + statusText + extra + '.';
+  banner.style.display = 'flex';
+
+  document.getElementById('reminderDismiss').onclick = () => {
+    sessionStorage.setItem('dismissedReminders', JSON.stringify([...dismissed, next.group_id]));
+    banner.style.display = 'none';
+  };
+}
+
 async function refreshAll() {
   await loadBookings();
   renderStats();
   renderTopRooms();
   renderTable();
+  checkUpcomingReminders();
 }
 
 document.getElementById('searchBox').addEventListener('input', renderTable);

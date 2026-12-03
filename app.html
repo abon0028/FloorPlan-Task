@@ -4,11 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Campus Spaces</title>
+<script>
+// Applied before first paint so there's no flash of the wrong theme.
+(function () {
+  if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
+    --page-bg: #f6f4f5;
+    --surface: #ffffff;
+    --surface-alt: #f8f7f8;
     --ink: #1c1517;
     --muted: #6b7280;
     --border: #e9e7ea;
@@ -34,15 +43,57 @@
     --shadow-pop: 0 20px 45px rgba(15,23,42,0.18);
     --ease: 0.15s ease;
   }
+  /* Dark theme -- toggled by adding data-theme="dark" to <html> (see
+     themeToggle below). Floor plan images are deliberately NOT inverted
+     (.map-wrap img keeps a white background) -- they're line-art diagrams
+     drawn for a light background, and re-coloring 14 separate PNGs isn't
+     worth the risk of making them unreadable. */
+  [data-theme="dark"] {
+    --page-bg: #121016;
+    --surface: #1c181e;
+    --surface-alt: #242026;
+    --ink: #f1eef1;
+    --muted: #a39da3;
+    --border: #322d35;
+    --border-strong: #46404a;
+    --accent: #ff5a72;
+    --accent-hover: #ff7a8f;
+    --accent-bg: #3a1f24;
+    --available: #4ade80;
+    --available-bg: #163a22;
+    --available-bg-hover: #1d4a2b;
+    --yours: #fbbf24;
+    --yours-bg: #3a2a0d;
+    --yours-bg-hover: #4a360f;
+    --unavailable: #f87171;
+    --unavailable-bg: #3a1618;
+    --unavailable-bg-hover: #471b1e;
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 10px 30px rgba(0,0,0,0.35);
+    --shadow-pop: 0 20px 45px rgba(0,0,0,0.5);
+  }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: var(--font-body);
     color: var(--ink);
-    background: #f6f4f5;
+    background: var(--page-bg);
+    transition: background var(--ease), color var(--ease);
   }
   h1, h2, h3 { font-family: var(--font-heading); }
-  header { background: white; }
+  .map-wrap img { background: white; }
+  .theme-toggle {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background var(--ease), transform var(--ease);
+  }
+  .theme-toggle:hover { transform: translateY(-1px); }
+  header { background: var(--surface); }
   .topbar {
     display: flex;
     justify-content: space-between;
@@ -82,7 +133,7 @@
     font-size: 12px;
     color: var(--ink);
     font-weight: 600;
-    background: #f6f4f5;
+    background: var(--page-bg);
     padding: 5px 10px 5px 8px;
     border-radius: 999px;
   }
@@ -92,7 +143,7 @@
   .legend .swatch.unavailable { background: var(--unavailable); }
   .map-panel {
     margin: 20px;
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
@@ -113,7 +164,8 @@
     border-radius: var(--radius-md);
     font-size: 14px;
     font-family: inherit;
-    background: white;
+    background: var(--surface);
+    color: var(--ink);
     transition: border-color var(--ease), box-shadow var(--ease);
   }
   .floor-switcher select:focus {
@@ -142,7 +194,7 @@
   .hotspot.selected { box-shadow: 0 0 0 3px rgba(166, 25, 46, 0.55); z-index: 2; }
   .grid-panel {
     margin: 0 20px 20px;
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
@@ -163,6 +215,8 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     font-size: 14px;
+    background: var(--surface);
+    color: var(--ink);
     transition: border-color var(--ease), box-shadow var(--ease);
   }
   .controls input[type=date] {
@@ -170,6 +224,8 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     font-size: 14px;
+    background: var(--surface);
+    color: var(--ink);
     transition: border-color var(--ease), box-shadow var(--ease);
   }
   .controls input[type=text]:focus, .controls input[type=date]:focus {
@@ -197,13 +253,36 @@
     font-weight: 600;
     margin-bottom: 12px;
   }
+  .reminder-banner {
+    margin: 0 20px 16px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .reminder-banner button {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+  }
   .grid-scroll { overflow-x: auto; border-radius: var(--radius-sm); }
   table.schedule { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; }
   table.schedule th, table.schedule td { border-bottom: 1px solid var(--border-strong); border-right: 1px solid var(--border-strong); }
   table.schedule thead th {
     position: sticky;
     top: 0;
-    background: #f8f7f8;
+    background: var(--surface-alt);
     padding: 10px 8px;
     font-size: 11px;
     text-transform: uppercase;
@@ -215,7 +294,7 @@
   }
   table.schedule thead th.room-col { left: 0; z-index: 2; text-align: left; }
   .wing-row td {
-    background: #f8f7f8;
+    background: var(--surface-alt);
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -227,14 +306,14 @@
   td.room-name {
     position: sticky;
     left: 0;
-    background: white;
+    background: var(--surface);
     padding: 9px 12px;
     font-size: 13px;
     white-space: nowrap;
     cursor: pointer;
     transition: background var(--ease);
   }
-  tr:hover td.room-name { background: #faf9fa; }
+  tr:hover td.room-name { background: var(--surface-alt); }
   tr.selected td.room-name { background: var(--accent-bg); }
   td.room-name .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
   td.room-name .dot.mapped { background: var(--accent); }
@@ -256,7 +335,7 @@
   .map-popover {
     position: absolute;
     display: none;
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-pop);
@@ -284,7 +363,7 @@
     height: 22px;
     transition: background var(--ease);
   }
-  .map-popover .close-btn:hover { background: #f1f5f9; }
+  .map-popover .close-btn:hover { background: var(--surface-alt); }
   .map-popover h3 { margin: 0 0 2px; font-size: 14px; padding-right: 16px; }
   .map-popover .wing-label { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
   .map-popover .slot-grid {
@@ -320,7 +399,7 @@
   }
   .modal-overlay.open { display: flex; }
   .modal-card {
-    background: white;
+    background: var(--surface);
     border-radius: var(--radius-lg);
     padding: 22px;
     width: 380px;
@@ -340,8 +419,11 @@
     border-radius: var(--radius-md);
     font-size: 16px; /* 16px stops iOS Safari auto-zooming in on focus */
     font-family: inherit;
+    background: var(--surface);
+    color: var(--ink);
     transition: border-color var(--ease), box-shadow var(--ease);
   }
+  [data-theme="dark"] input::-webkit-calendar-picker-indicator { filter: invert(1); }
   .modal-card textarea, .booking-panel textarea { resize: vertical; min-height: 60px; }
   .modal-card input:focus, .modal-card textarea:focus, .modal-card select:focus,
   .booking-panel input:focus, .booking-panel textarea:focus, .booking-panel select:focus {
@@ -351,7 +433,7 @@
   }
   .booking-panel {
     margin: 0 20px 20px;
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
@@ -365,14 +447,14 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     font-size: 14px;
-    background: #f8fafc;
+    background: var(--surface-alt);
     color: var(--ink);
   }
   .time-summary-bar {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #f8fafc;
+    background: var(--surface-alt);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     padding: 11px 14px;
@@ -385,10 +467,11 @@
     border-radius: var(--radius-sm);
     font-size: 13px;
     font-family: inherit;
-    background: white;
+    background: var(--surface);
+    color: var(--ink);
   }
   .trash-btn {
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 6px 10px;
@@ -398,7 +481,7 @@
     line-height: 1;
     transition: background var(--ease), color var(--ease);
   }
-  .trash-btn:hover { background: #f1f5f9; color: var(--unavailable); }
+  .trash-btn:hover { background: var(--surface-alt); color: var(--unavailable); }
   .btn-submit-times {
     width: 100%;
     margin-top: 16px;
@@ -433,7 +516,7 @@
   .modal-actions button:hover, .modal-actions a:hover { filter: brightness(1.08); transform: translateY(-1px); }
   .modal-actions .btn-primary { background: var(--available); color: white; }
   .modal-actions .btn-danger { background: var(--unavailable); color: white; }
-  .modal-actions .btn-secondary { background: #e9e7ea; color: var(--ink); }
+  .modal-actions .btn-secondary { background: var(--surface-alt); color: var(--ink); }
   .detail-row { margin-bottom: 10px; font-size: 14px; }
   .detail-row .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 1px; }
   .form-error { color: var(--unavailable); font-size: 12px; margin-top: 8px; display: none; }
@@ -443,7 +526,10 @@
 <header>
   <div class="topbar">
     <h1>Campus Spaces</h1>
-    <span id="accountInfo"></span>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <span id="accountInfo"></span>
+      <button type="button" class="theme-toggle" id="themeToggle" title="Toggle dark mode">&#127769;</button>
+    </div>
   </div>
   <nav class="navbar">
     <a href="/">Map</a>
@@ -459,6 +545,10 @@
     </div>
   </div>
 </header>
+<div class="reminder-banner" id="reminderBanner" style="display:none">
+  <span id="reminderText"></span>
+  <button type="button" id="reminderDismiss" title="Dismiss">&times;</button>
+</div>
 <div class="map-panel">
   <div class="floor-switcher">
     <label for="floorSelect">Floor</label>
@@ -804,6 +894,59 @@ let bookingsCacheDate = null;
 
 function cacheKey(room, slot) { return room.name + '|' + slot; }
 
+// Reminder banner: tells you about your own bookings today that are about
+// to start (within REMINDER_WINDOW_MINUTES) or already under way. Purely
+// client-side and computed on page load -- no background scheduler or
+// per-booking email exists for this (the hosting setup here has no
+// reliable way to run one), so this is the honest, deliverable version of
+// "notify me before my booking."
+const REMINDER_WINDOW_MINUTES = 60;
+
+function dismissedReminderIds() {
+  try { return JSON.parse(sessionStorage.getItem('dismissedReminders') || '[]'); }
+  catch (err) { return []; }
+}
+
+async function checkUpcomingReminders() {
+  const banner = document.getElementById('reminderBanner');
+  try {
+    const res = await fetch('/api/bookings/all');
+    if (!res.ok) return;
+    const bookings = await res.json();
+
+    const now = new Date();
+    const todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const dismissed = dismissedReminderIds();
+
+    const toMinutes = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+    const upcoming = bookings
+      .filter(b => b.mine && b.date === todayStr && !dismissed.includes(b.group_id))
+      .map(b => ({ ...b, startMinutes: toMinutes(b.startTime), endMinutes: toMinutes(b.endTime) }))
+      .filter(b => b.endMinutes > nowMinutes && b.startMinutes <= nowMinutes + REMINDER_WINDOW_MINUTES)
+      .sort((a, b) => a.startMinutes - b.startMinutes);
+
+    if (upcoming.length === 0) { banner.style.display = 'none'; return; }
+
+    const next = upcoming[0];
+    const statusText = next.startMinutes <= nowMinutes ? 'is happening now' : ('starts at ' + next.startTime);
+    const extra = upcoming.length > 1 ? ' (+' + (upcoming.length - 1) + ' more today)' : '';
+    const textEl = document.getElementById('reminderText');
+    textEl.textContent = '';
+    textEl.append('⏰ Reminder: your booking for ');
+    const strong = document.createElement('strong');
+    strong.textContent = next.room;
+    textEl.append(strong);
+    textEl.append(' ' + statusText + extra + '.');
+    banner.style.display = 'flex';
+
+    document.getElementById('reminderDismiss').onclick = () => {
+      sessionStorage.setItem('dismissedReminders', JSON.stringify([...dismissed, next.group_id]));
+      banner.style.display = 'none';
+    };
+  } catch (err) { /* not critical -- just don't show a reminder */ }
+}
+
 async function loadBookingsForDate(date) {
   try {
     const res = await fetch('/api/bookings?date=' + encodeURIComponent(date));
@@ -1044,6 +1187,23 @@ dateInput.addEventListener('change', async () => {
   }
 });
 
+const themeToggle = document.getElementById('themeToggle');
+function updateThemeToggleIcon() {
+  themeToggle.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+}
+themeToggle.addEventListener('click', () => {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  if (isDark) {
+    delete document.documentElement.dataset.theme;
+    localStorage.setItem('theme', 'light');
+  } else {
+    document.documentElement.dataset.theme = 'dark';
+    localStorage.setItem('theme', 'dark');
+  }
+  updateThemeToggleIcon();
+});
+updateThemeToggleIcon();
+
 async function loadAccountInfo() {
   try {
     const res = await fetch('/api/me');
@@ -1081,6 +1241,7 @@ floorSelect.addEventListener('change', () => switchFloor(Number(floorSelect.valu
 (async () => {
   loadAccountInfo();
   populateFloorSelect();
+  checkUpcomingReminders();
   await loadBookingsForDate(dateInput.value);
   renderGrid('');
   renderHotspots();
