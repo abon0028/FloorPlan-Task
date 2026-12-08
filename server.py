@@ -168,13 +168,39 @@ def _load_bookable_rooms():
     with open(FLOORS_JSON_PATH, encoding="utf-8") as f:
         data = json.load(f)
     rooms = [
-        {"name": item["name"], "floor": floor["label"], "kind": item["kind"]}
+        {"name": item["name"], "floor": floor["label"], "floor_id": floor["floor_id"], "kind": item["kind"]}
         for floor in data["floors"]
         for item in floor["items"]
         if item["bookable"]
     ]
-    rooms.sort(key=lambda r: (r["floor"], r["kind"], r["name"]))
+    # Sort by the floor's actual numeric id, not its label -- "LEVEL 10"
+    # sorts before "LEVEL 2" as a string, which is wrong.
+    rooms.sort(key=lambda r: (r["floor_id"], r["kind"], r["name"]))
     return rooms
+
+
+def _release_expired_bookings(db):
+    """Auto-releases today's bookings whose 15-minute check-in window has
+    passed without a check-in -- the room becomes bookable again. There's
+    no background scheduler on this hosting setup, so this runs lazily:
+    called from every route that reads or creates bookings, it deletes
+    anything stale before that route does its own work, which is enough to
+    make "missed check-in frees the room" true in practice without a cron
+    job. Only ever touches today's date -- a future booking's start time
+    can't be in the past, so it's never a candidate here regardless of
+    which rows a given call happens to scan."""
+    now = datetime.now(timezone.utc)
+    today_str = now.strftime("%Y-%m-%d")
+    cutoff = (now - CHECK_IN_WINDOW).strftime("%H:%M")
+    db.execute(
+        "DELETE FROM bookings WHERE date = ? AND checked_in_at IS NULL AND start_time < ?",
+        (today_str, cutoff),
+    )
+    db.commit()
+
+
+def _generate_checkin_code():
+    return str(secrets.randbelow(900000) + 100000)
 
 
 def _checkin_status(db, user_id, room_name):
@@ -282,6 +308,8 @@ def init_db():
     existing_booking_cols = {row["name"] for row in db.execute("PRAGMA table_info(bookings)")}
     if "checked_in_at" not in existing_booking_cols:
         db.execute("ALTER TABLE bookings ADD COLUMN checked_in_at TEXT")
+    if "checkin_code" not in existing_booking_cols:
+        db.execute("ALTER TABLE bookings ADD COLUMN checkin_code TEXT")
     db.commit()
     db.close()
 
@@ -510,6 +538,7 @@ def list_all_bookings():
     sent to the client at all for anyone else's, not just hidden by the
     page's own display logic."""
     db = get_db()
+    _release_expired_bookings(db)
     rows = db.execute(
         "SELECT * FROM bookings ORDER BY date ASC, start_time ASC"
     ).fetchall()
@@ -554,6 +583,7 @@ def list_bookings():
     if not date:
         return jsonify({"error": "date query param required"}), 400
     db = get_db()
+    _release_expired_bookings(db)
     rows = db.execute("SELECT * FROM bookings WHERE date = ?", (date,)).fetchall()
     bookings = {}
     for row in rows:
@@ -600,6 +630,7 @@ def create_booking():
         return jsonify({"error": f"bookings can only be made up to {ADVANCE_BOOKING_DAYS} days in advance"}), 400
 
     db = get_db()
+    _release_expired_bookings(db)
     placeholders = ",".join("?" * len(data["slots"]))
     existing = db.execute(
         f"SELECT slot FROM bookings WHERE room_name = ? AND date = ? AND slot IN ({placeholders})",
@@ -609,17 +640,18 @@ def create_booking():
         return jsonify({"error": "one or more slots already booked", "slots": [r["slot"] for r in existing]}), 409
 
     group_id = str(uuid.uuid4())
+    checkin_code = _generate_checkin_code()
     booked_at = datetime.now(timezone.utc).isoformat()
     for slot in data["slots"]:
         db.execute(
             """INSERT INTO bookings
                (group_id, user_id, room_name, date, slot, start_time, end_time,
-                name, mobile, student_id, email, meeting, booked_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                name, mobile, student_id, email, meeting, booked_at, checkin_code)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 group_id, session["user_id"], data["room"], data["date"], slot,
                 data["startTime"], data["endTime"], data["name"], data["mobile"],
-                data["id"], session["email"], data["meeting"], booked_at,
+                data["id"], session["email"], data["meeting"], booked_at, checkin_code,
             ),
         )
     db.commit()
@@ -633,6 +665,11 @@ def create_booking():
             f"Date: {data['date']}\n"
             f"Time: {data['startTime']} - {data['endTime']}\n"
             f"Meeting: {data['meeting']}\n\n"
+            "CHECK-IN REQUIRED: when you arrive, scan the QR code posted in "
+            f"{data['room']} and enter this code to confirm your booking:\n\n"
+            f"    {checkin_code}\n\n"
+            f"You must do this within {int(CHECK_IN_WINDOW.total_seconds() // 60)} minutes "
+            "of the start time above, or the room will be released for others to book.\n\n"
             "You can view or cancel this booking anytime from the 'View all bookings' page.",
         )
     except Exception as e:
@@ -709,7 +746,9 @@ def checkin_status():
     room = request.args.get("room")
     if not room:
         return jsonify({"error": "room query param required"}), 400
-    return jsonify(_checkin_status(get_db(), session["user_id"], room))
+    db = get_db()
+    _release_expired_bookings(db)
+    return jsonify(_checkin_status(db, session["user_id"], room))
 
 
 @app.route("/api/checkin", methods=["POST"])
@@ -717,13 +756,20 @@ def checkin_status():
 def checkin_submit():
     data = request.get_json(force=True, silent=True) or {}
     group_id = data.get("group_id")
+    code = (data.get("code") or "").strip()
     if not group_id:
         return jsonify({"error": "group_id required"}), 400
+    if not code:
+        return jsonify({"error": "enter the code from your booking confirmation email"}), 400
 
     db = get_db()
+    _release_expired_bookings(db)
     rows = db.execute("SELECT * FROM bookings WHERE group_id = ?", (group_id,)).fetchall()
     if not rows:
-        return jsonify({"error": "booking not found"}), 404
+        # Either it never existed, or (most likely, if the window had
+        # already passed) _release_expired_bookings just deleted it --
+        # either way, from the caller's point of view the room is gone.
+        return jsonify({"error": "booking not found -- it may have been released after the check-in window closed"}), 404
     row = rows[0]
     if row["user_id"] != session["user_id"]:
         return jsonify({"error": "you can only check in to your own bookings"}), 403
@@ -740,6 +786,8 @@ def checkin_submit():
         return jsonify({"error": "too early -- check-in opens at " + row["start_time"]}), 400
     if now > window_end:
         return jsonify({"error": "the 15-minute check-in window has closed"}), 400
+    if code != row["checkin_code"]:
+        return jsonify({"error": "incorrect code -- check your booking confirmation email"}), 400
 
     db.execute("UPDATE bookings SET checked_in_at = ? WHERE group_id = ?", (now.isoformat(), group_id))
     db.commit()

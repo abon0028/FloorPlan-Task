@@ -101,6 +101,22 @@
   .status-text svg { width: 16px; height: 16px; flex-shrink: 0; }
   .status-text.success { color: var(--available); }
   .status-text.error { color: var(--unavailable); }
+  #codeArea { margin-top: 14px; }
+  #codeArea label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  #codeArea input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 20px;
+    letter-spacing: 0.1em;
+    text-align: center;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--ink);
+    transition: border-color var(--ease), box-shadow var(--ease);
+  }
+  #codeArea input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
   button {
     width: 100%;
     margin-top: 18px;
@@ -127,6 +143,10 @@
   <h1>Room Check-In</h1>
   <p class="sub" id="roomName">Loading&hellip;</p>
   <p class="status-text" id="statusText">Checking your booking&hellip;</p>
+  <div id="codeArea" style="display:none">
+    <label for="codeInput">Code from your booking confirmation email</label>
+    <input type="text" id="codeInput" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off">
+  </div>
   <button type="button" id="confirmBtn" style="display:none">Confirm Check-In</button>
   <div class="footer-link"><a href="/">&larr; Back to map</a></div>
 </div>
@@ -148,22 +168,27 @@ const roomName = decodeURIComponent(location.pathname.replace(/^\/checkin\//, ''
 document.getElementById('roomName').textContent = roomName;
 
 const statusText = document.getElementById('statusText');
+const codeArea = document.getElementById('codeArea');
+const codeInput = document.getElementById('codeInput');
 const confirmBtn = document.getElementById('confirmBtn');
 
 function render(s) {
   confirmBtn.style.display = 'none';
+  codeArea.style.display = 'none';
   statusText.className = 'status-text';
   if (s.status === 'checked_in') {
     statusText.innerHTML = ICONS.check + ' You’re checked in for ' + escapeHtml(s.startTime) + '–' + escapeHtml(s.endTime) + '.';
     statusText.classList.add('success');
   } else if (s.status === 'ready') {
-    statusText.textContent = 'Your booking (' + s.startTime + '–' + s.endTime + ') is now — confirm you’re in the room:';
+    statusText.textContent = 'Your booking (' + s.startTime + '–' + s.endTime + ') is now. Enter the code from your booking confirmation email to confirm you’re in the room:';
+    codeArea.style.display = 'block';
+    codeInput.value = '';
     confirmBtn.style.display = 'block';
     confirmBtn.dataset.groupId = s.groupId;
   } else if (s.status === 'too_early') {
     statusText.innerHTML = ICONS.warn + ' Check-in for your ' + escapeHtml(s.startTime) + ' booking opens at ' + escapeHtml(s.startTime) + '.';
   } else if (s.status === 'window_closed') {
-    statusText.innerHTML = ICONS.warn + ' The 15-minute check-in window for your ' + escapeHtml(s.startTime) + ' booking has closed.';
+    statusText.innerHTML = ICONS.warn + ' The 15-minute check-in window for your ' + escapeHtml(s.startTime) + ' booking has closed, and the room has been released.';
     statusText.classList.add('error');
   } else {
     statusText.textContent = 'You don’t have a booking for this room right now.';
@@ -182,19 +207,33 @@ async function loadStatus() {
 }
 
 confirmBtn.addEventListener('click', async () => {
+  const code = codeInput.value.trim();
+  if (!code) {
+    statusText.textContent = 'Enter the code from your booking confirmation email.';
+    statusText.className = 'status-text error';
+    return;
+  }
   confirmBtn.disabled = true;
   confirmBtn.textContent = 'Confirming…';
   try {
     const res = await fetch('/api/checkin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ group_id: confirmBtn.dataset.groupId }),
+      body: JSON.stringify({ group_id: confirmBtn.dataset.groupId, code }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      statusText.textContent = body.error || ('Server error ' + res.status);
-      statusText.className = 'status-text error';
-      confirmBtn.style.display = 'none';
+      // A wrong code is the one error worth letting them fix right here --
+      // everything else (window closed, already checked in, booking
+      // released...) means the state genuinely changed, so re-fetch it.
+      if (res.status === 400 && /incorrect code/i.test(body.error || '')) {
+        statusText.textContent = body.error;
+        statusText.className = 'status-text error';
+      } else {
+        await loadStatus();
+        statusText.textContent = body.error || ('Server error ' + res.status);
+        statusText.className = 'status-text error';
+      }
       return;
     }
     await loadStatus();

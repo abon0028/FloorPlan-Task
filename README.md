@@ -46,12 +46,18 @@ floor's map.
   those), plus a "My Bookings" list of just your own, with search, an
   "upcoming only" filter, and cancelling from the list.
 - **QR check-in** (`checkin.html`, at `/qr-codes` and `/checkin/<room>`) —
-  every bookable room/desk gets a printable QR code (`/qr-codes`) that opens
-  that room's check-in page. It only lets the booking's owner confirm
-  they're there within 15 minutes of the booking's start time (`CHECK_IN_WINDOW`
-  in `server.py`) — too early or too late both show an explanatory message
-  instead of letting the check-in through, and a missed check-in is just
-  recorded as such, not auto-cancelled.
+  two-factor, in-person confirmation. Booking a room emails the booker a
+  6-digit code (nobody else sees it); every bookable room/desk also gets a
+  printable QR code (`/qr-codes`) that opens that room's check-in page.
+  Confirming needs both: scanning the room's QR (so you're physically
+  there) and typing in the code from the email (so it's genuinely the
+  booker, not just whoever's standing in the room). Must happen within 15
+  minutes of the booking's start time (`CHECK_IN_WINDOW` in `server.py`) —
+  too early, too late, or a wrong code all show an explanatory message
+  instead of letting the check-in through. Missing the window auto-releases
+  the room for someone else to book (checked lazily on the next booking
+  read/write, since there's no background scheduler on this hosting setup
+  — see `_release_expired_bookings()` in `server.py`).
 
 ## Setup
 
@@ -103,11 +109,14 @@ To make it reachable by other people (students/staff, not just you), see
 - No staff/student permission difference — every account behaves the same:
   it can see full details of, and cancel, only its own bookings.
 - QR check-in doesn't verify physical location (no GPS/Bluetooth check) —
-  it's a plain URL, so nothing stops someone from typing it in directly
-  instead of scanning the code on the wall. The 15-minute time window is
-  the real enforcement; the QR code is there to make "walk to the room and
-  scan it" the natural way to check in, not a technical guarantee of
-  presence.
+  the check-in page is a plain URL, so nothing stops someone from typing it
+  in directly instead of scanning the code on the wall. The email code is
+  what actually proves it's the booker and not a stranger who found the
+  URL; scanning the room's QR is there to make "walk to the room" the
+  natural way in, not a technical guarantee that the phone scanning it is
+  physically present (someone could still just as easily open the URL
+  remotely if they already had the emailed code, e.g. by asking the booker
+  for it).
 - `PUBLIC_HOLIDAYS` in `build_app.py` holds Malaysia's national public
   holidays for 2026-2027. Several of them (Chinese New Year, Hari Raya
   Aidilfitri, Hari Raya Haji, Wesak Day, Awal Muharram, Maulidur Rasul)
