@@ -45,6 +45,13 @@ floor's map.
   "most-booked rooms" chart covering everyone's bookings (no personal info in
   those), plus a "My Bookings" list of just your own, with search, an
   "upcoming only" filter, and cancelling from the list.
+- **QR check-in** (`checkin.html`, at `/qr-codes` and `/checkin/<room>`) —
+  every bookable room/desk gets a printable QR code (`/qr-codes`) that opens
+  that room's check-in page. It only lets the booking's owner confirm
+  they're there within 15 minutes of the booking's start time (`CHECK_IN_WINDOW`
+  in `server.py`) — too early or too late both show an explanatory message
+  instead of letting the check-in through, and a missed check-in is just
+  recorded as such, not auto-cancelled.
 
 ## Setup
 
@@ -95,6 +102,12 @@ To make it reachable by other people (students/staff, not just you), see
   does require owning the inbox, via a real emailed link).
 - No staff/student permission difference — every account behaves the same:
   it can see full details of, and cancel, only its own bookings.
+- QR check-in doesn't verify physical location (no GPS/Bluetooth check) —
+  it's a plain URL, so nothing stops someone from typing it in directly
+  instead of scanning the code on the wall. The 15-minute time window is
+  the real enforcement; the QR code is there to make "walk to the room and
+  scan it" the natural way to check in, not a technical guarantee of
+  presence.
 - `PUBLIC_HOLIDAYS` in `build_app.py` holds Malaysia's national public
   holidays for 2026-2027. Several of them (Chinese New Year, Hari Raya
   Aidilfitri, Hari Raya Haji, Wesak Day, Awal Muharram, Maulidur Rasul)

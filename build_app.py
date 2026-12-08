@@ -570,6 +570,10 @@ TEMPLATE = """<!DOCTYPE html>
   .modal-actions .btn-secondary { background: var(--surface-alt); color: var(--ink); }
   .detail-row { margin-bottom: 10px; font-size: 14px; }
   .detail-row .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 1px; }
+  .checkin-row { color: var(--muted); }
+  .checkin-row a { color: var(--accent); }
+  .checkin-row.checked-in { color: var(--available); font-weight: 600; }
+  .checkin-row svg { width: 14px; height: 14px; vertical-align: -2px; }
   .form-error { color: var(--unavailable); font-size: 12px; margin-top: 8px; display: none; }
 </style>
 </head>
@@ -586,6 +590,7 @@ TEMPLATE = """<!DOCTYPE html>
     <a href="/">Map</a>
     <a href="/overview">View all bookings</a>
     <a href="/floorplan.png" target="_blank" rel="noopener">Campus Map (reference)</a>
+    <a href="/qr-codes" target="_blank" rel="noopener">Room QR Codes</a>
   </nav>
   <div class="header-body">
     <p>__FLOOR_COUNT__ floors, __TOTAL_BOOKABLE__ bookable rooms &amp; desks in total -- pick a floor, then click a box to book it, per time slot.</p>
@@ -641,6 +646,7 @@ TEMPLATE = """<!DOCTYPE html>
 const ICONS = {
   calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0l-1 14a1 1 0 01-1 1H7a1 1 0 01-1-1L5 6h14z"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -893,6 +899,12 @@ function renderBookingDetails(room, date, slot, details) {
     <div class="detail-row"><span class="label">ID</span>${details.id}</div>
     <div class="detail-row"><span class="label">University email</span>${details.email}</div>
     <div class="detail-row"><span class="label">Meeting information</span>${details.meeting}</div>
+    <div class="detail-row checkin-row ${details.checkedInAt ? 'checked-in' : ''}">
+      <span class="label">Check-in</span>
+      ${details.checkedInAt
+        ? `${ICONS.check} Checked in`
+        : `Not checked in yet &mdash; <a href="/checkin/${encodeURIComponent(room.name)}">scan the room's QR code</a> to confirm within 15 minutes of the start time.`}
+    </div>
     <div class="modal-actions">
       <button class="btn-secondary" id="d_close">${ICONS.close} Close</button>
       <a class="btn-secondary" href="/api/bookings/${encodeURIComponent(details.group_id)}/calendar.ics">${ICONS.calendar} Add to Calendar</a>

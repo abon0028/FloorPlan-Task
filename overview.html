@@ -177,9 +177,11 @@
   tr:last-child td { border-bottom: none; }
   tbody tr { transition: background var(--ease); }
   tbody tr:hover { background: var(--surface-alt); }
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge svg { width: 11px; height: 11px; }
   .badge.upcoming { background: var(--available-bg); color: var(--available); }
   .badge.past { background: var(--surface-alt); color: var(--muted); }
+  .badge.checked-in { background: var(--available-bg); color: var(--available); }
   .cancel-btn {
     background: var(--unavailable);
     color: white;
@@ -216,6 +218,7 @@
     <span id="accountInfo"></span>
     <a href="/">&larr; Back to map</a>
     <a href="/floorplan.png" target="_blank" rel="noopener">Campus Map (reference)</a>
+    <a href="/qr-codes" target="_blank" rel="noopener">Room QR Codes</a>
     <h1>Bookings Overview</h1>
     <p class="sub">The stats below cover everyone's bookings; the list further down shows only your own.</p>
   </header>
@@ -246,6 +249,7 @@
           <th>Time</th>
           <th>Meeting</th>
           <th>Status</th>
+          <th>Check-in</th>
           <th></th>
         </tr>
       </thead>
@@ -385,6 +389,9 @@ function renderTable() {
         <td>${escapeHtml(timeLabel)}</td>
         <td>${escapeHtml(b.meeting)}</td>
         <td><span class="badge ${upcoming ? 'upcoming' : 'past'}">${upcoming ? 'Upcoming' : 'Past'}</span></td>
+        <td>${b.checkedInAt
+          ? `<span class="badge checked-in">${ICONS.check} Checked in</span>`
+          : `<a class="calendar-link" href="/checkin/${encodeURIComponent(b.room)}">Check in</a>`}</td>
         <td>
           <a class="calendar-link" href="/api/bookings/${encodeURIComponent(b.group_id)}/calendar.ics">${ICONS.calendar} Add to calendar</a>
           <button class="cancel-btn" data-group-id="${escapeHtml(b.group_id)}">Cancel</button>

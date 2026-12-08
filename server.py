@@ -18,6 +18,8 @@ Data lives in bookings.db (SQLite, a plain file next to this script) --
 delete that file to reset everything, including accounts.
 """
 
+import io
+import json
 import os
 import re
 import secrets
@@ -27,19 +29,28 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from functools import wraps
+from html import escape as html_escape
+from urllib.parse import quote
 
-from flask import Flask, g, jsonify, redirect, request, send_from_directory, session, url_for
+import qrcode
+from flask import Flask, g, jsonify, redirect, request, send_file, send_from_directory, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(APP_DIR, "bookings.db")
 SECRET_KEY_PATH = os.path.join(APP_DIR, ".secret_key")
 ENV_FILE_PATH = os.path.join(APP_DIR, ".env")
+FLOORS_JSON_PATH = os.path.join(APP_DIR, "output", "floors.json")
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 MIN_PASSWORD_LENGTH = 8
 RESET_TOKEN_LIFETIME = timedelta(hours=1)
 ADVANCE_BOOKING_DAYS = 14
+# How long after a booking's start time its QR check-in stays open. Scanning
+# before this (room was never visited) or after (check-in window closed) is
+# rejected -- see check_in_booking() below. No automatic cancellation of a
+# missed check-in happens; it's just recorded as "not checked in."
+CHECK_IN_WINDOW = timedelta(minutes=15)
 
 
 def _load_local_env_file():
@@ -148,6 +159,69 @@ def _fold_ics_line(line):
     return "\r\n".join(chunks)
 
 
+def _load_bookable_rooms():
+    """Every bookable room/desk across every floor, from the same
+    output/floors.json the hot-desking map is built from (see
+    find_rooms_floor.py) -- used to list rooms for the printable QR-code
+    page. Room names are already globally unique across floors (e.g.
+    "G-D01" vs "1-D01"), so this is a flat list, no per-floor grouping."""
+    with open(FLOORS_JSON_PATH, encoding="utf-8") as f:
+        data = json.load(f)
+    rooms = [
+        {"name": item["name"], "floor": floor["label"], "kind": item["kind"]}
+        for floor in data["floors"]
+        for item in floor["items"]
+        if item["bookable"]
+    ]
+    rooms.sort(key=lambda r: (r["floor"], r["kind"], r["name"]))
+    return rooms
+
+
+def _checkin_status(db, user_id, room_name):
+    """Works out the QR check-in status of whichever of the caller's own
+    bookings for `room_name` today is most relevant right now: already
+    checked in, open for check-in, too early, or the 15-minute window has
+    closed. Only looks at today's date -- a booking for another day isn't
+    "too early" in any useful sense, it's just not what a QR scan right now
+    is about."""
+    now = datetime.now(timezone.utc)
+    today_str = now.strftime("%Y-%m-%d")
+    rows = db.execute(
+        """SELECT group_id, date, start_time, end_time, checked_in_at
+           FROM bookings
+           WHERE room_name = ? AND date = ? AND user_id = ?
+           GROUP BY group_id""",
+        (room_name, today_str, user_id),
+    ).fetchall()
+
+    candidates = []
+    for row in rows:
+        start_dt = datetime.strptime(row["date"] + " " + row["start_time"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+        candidates.append((row, start_dt, start_dt + CHECK_IN_WINDOW))
+
+    for row, start_dt, window_end in candidates:
+        if row["checked_in_at"]:
+            return {
+                "status": "checked_in", "groupId": row["group_id"],
+                "startTime": row["start_time"], "endTime": row["end_time"],
+            }
+    for row, start_dt, window_end in candidates:
+        if start_dt <= now <= window_end:
+            return {
+                "status": "ready", "groupId": row["group_id"],
+                "startTime": row["start_time"], "endTime": row["end_time"],
+            }
+    future = [c for c in candidates if c[1] > now]
+    if future:
+        row, _, _ = min(future, key=lambda c: c[1])
+        return {"status": "too_early", "groupId": row["group_id"], "startTime": row["start_time"], "endTime": row["end_time"]}
+    past = [c for c in candidates if c[2] < now]
+    if past:
+        row, _, _ = max(past, key=lambda c: c[2])
+        return {"status": "window_closed", "groupId": row["group_id"], "startTime": row["start_time"], "endTime": row["end_time"]}
+    return {"status": "none"}
+
+
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
@@ -204,6 +278,10 @@ def init_db():
         db.execute("ALTER TABLE users ADD COLUMN reset_token TEXT")
     if "reset_token_expires" not in existing_cols:
         db.execute("ALTER TABLE users ADD COLUMN reset_token_expires TEXT")
+    # Migration for the QR check-in feature.
+    existing_booking_cols = {row["name"] for row in db.execute("PRAGMA table_info(bookings)")}
+    if "checked_in_at" not in existing_booking_cols:
+        db.execute("ALTER TABLE bookings ADD COLUMN checked_in_at TEXT")
     db.commit()
     db.close()
 
@@ -457,6 +535,7 @@ def list_all_bookings():
                     "email": row["email"],
                     "meeting": row["meeting"],
                     "bookedAt": row["booked_at"],
+                    "checkedInAt": row["checked_in_at"],
                 })
             grouped[gid] = entry
         grouped[gid]["slotCount"] += 1
@@ -491,6 +570,7 @@ def list_bookings():
                 "startTime": row["start_time"],
                 "endTime": row["end_time"],
                 "bookedAt": row["booked_at"],
+                "checkedInAt": row["checked_in_at"],
                 "mine": True,
             }
         else:
@@ -615,6 +695,134 @@ def booking_calendar(group_id):
     response = app.response_class(ics_body, mimetype="text/calendar")
     response.headers["Content-Disposition"] = f'attachment; filename="booking-{group_id[:8]}.ics"'
     return response
+
+
+@app.route("/checkin/<room_name>")
+@login_required
+def checkin_page(room_name):
+    return send_from_directory(APP_DIR, "checkin.html")
+
+
+@app.route("/api/checkin-status")
+@login_required
+def checkin_status():
+    room = request.args.get("room")
+    if not room:
+        return jsonify({"error": "room query param required"}), 400
+    return jsonify(_checkin_status(get_db(), session["user_id"], room))
+
+
+@app.route("/api/checkin", methods=["POST"])
+@login_required
+def checkin_submit():
+    data = request.get_json(force=True, silent=True) or {}
+    group_id = data.get("group_id")
+    if not group_id:
+        return jsonify({"error": "group_id required"}), 400
+
+    db = get_db()
+    rows = db.execute("SELECT * FROM bookings WHERE group_id = ?", (group_id,)).fetchall()
+    if not rows:
+        return jsonify({"error": "booking not found"}), 404
+    row = rows[0]
+    if row["user_id"] != session["user_id"]:
+        return jsonify({"error": "you can only check in to your own bookings"}), 403
+    if row["checked_in_at"]:
+        return jsonify({"error": "already checked in"}), 409
+
+    # Re-derive the window server-side rather than trusting whatever the
+    # client last saw from /api/checkin-status -- that's just a snapshot,
+    # and time has kept moving since the page loaded.
+    now = datetime.now(timezone.utc)
+    start_dt = datetime.strptime(row["date"] + " " + row["start_time"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+    window_end = start_dt + CHECK_IN_WINDOW
+    if now < start_dt:
+        return jsonify({"error": "too early -- check-in opens at " + row["start_time"]}), 400
+    if now > window_end:
+        return jsonify({"error": "the 15-minute check-in window has closed"}), 400
+
+    db.execute("UPDATE bookings SET checked_in_at = ? WHERE group_id = ?", (now.isoformat(), group_id))
+    db.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/qr/<room_name>.png")
+@login_required
+def room_qr_code(room_name):
+    checkin_url = request.host_url.rstrip("/") + "/checkin/" + quote(room_name)
+    img = qrcode.make(checkin_url)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return send_file(buf, mimetype="image/png")
+
+
+@app.route("/qr-codes")
+@login_required
+def qr_codes_page():
+    """A printable reference page: every bookable room/desk with a QR code
+    that opens that room's check-in page. Meant to be printed and stuck up
+    in each room -- not something students browse day to day."""
+    rooms = _load_bookable_rooms()
+    cards = []
+    current_floor = None
+    for r in rooms:
+        if r["floor"] != current_floor:
+            if current_floor is not None:
+                cards.append("</div>")
+            current_floor = r["floor"]
+            cards.append(f"<h2>{html_escape(current_floor)}</h2><div class='qr-grid'>")
+        qr_src = "/qr/" + quote(r["name"]) + ".png"
+        cards.append(
+            "<div class='qr-card'>"
+            f"<img src='{qr_src}' alt='QR code for {html_escape(r['name'])}'>"
+            f"<div class='qr-name'>{html_escape(r['name'])}</div>"
+            f"<div class='qr-kind'>{html_escape(r['kind'].title())}</div>"
+            "</div>"
+        )
+    if current_floor is not None:
+        cards.append("</div>")
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room QR Codes - Campus Spaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {{
+    --ink: #1c1517; --muted: #6b7280; --border: #e9e7ea; --accent: #a6192e;
+    --font-heading: 'Poppins', 'Inter', -apple-system, sans-serif;
+    --font-body: 'Inter', -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; padding: 24px; font-family: var(--font-body); color: var(--ink); background: #f6f4f5; }}
+  h1 {{ font-family: var(--font-heading); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent); font-size: 22px; }}
+  .sub {{ color: var(--muted); font-size: 13px; margin: 0 0 24px; }}
+  h2 {{ font-family: var(--font-heading); font-size: 15px; margin: 28px 0 10px; }}
+  .qr-grid {{ display: flex; flex-wrap: wrap; gap: 16px; }}
+  .qr-card {{
+    background: white; border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; width: 160px; text-align: center; page-break-inside: avoid;
+  }}
+  .qr-card img {{ width: 100%; height: auto; display: block; }}
+  .qr-name {{ font-weight: 700; font-size: 13px; margin-top: 8px; }}
+  .qr-kind {{ color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }}
+  a {{ color: var(--accent); }}
+  @media print {{ a.no-print, .no-print {{ display: none; }} }}
+</style>
+</head>
+<body>
+<p class="no-print"><a href="/">&larr; Back to map</a></p>
+<h1>Room Check-In QR Codes</h1>
+<p class="sub">Print this page and put each room's code up in that room. Scanning it opens that room's check-in page, which only lets the person who booked it confirm within {int(CHECK_IN_WINDOW.total_seconds() // 60)} minutes of the booking's start time.</p>
+{"".join(cards)}
+</body>
+</html>"""
+    return html
 
 
 if __name__ == "__main__":
