@@ -124,10 +124,13 @@ TEMPLATE = """<!DOCTYPE html>
     border-radius: 999px;
     width: 32px;
     height: 32px;
-    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     transition: background var(--ease), transform var(--ease);
   }
+  .theme-toggle svg { width: 16px; height: 16px; }
   .theme-toggle:hover { transform: translateY(-1px); }
   header { background: var(--surface); }
   .topbar {
@@ -303,6 +306,7 @@ TEMPLATE = """<!DOCTYPE html>
     justify-content: space-between;
     gap: 12px;
   }
+  .reminder-banner svg { width: 14px; height: 14px; vertical-align: -2px; }
   .reminder-banner button {
     background: none;
     border: none;
@@ -383,7 +387,7 @@ TEMPLATE = """<!DOCTYPE html>
     width: 230px;
     z-index: 5;
   }
-  .map-popover.open { display: block; }
+  .map-popover.open { display: block; animation: popIn 0.15s ease; }
   .map-popover .close-btn {
     position: absolute;
     top: 8px;
@@ -433,7 +437,7 @@ TEMPLATE = """<!DOCTYPE html>
     z-index: 20;
     padding: 20px;
   }
-  .modal-overlay.open { display: flex; }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.15s ease; }
   .modal-card {
     background: var(--surface);
     border-radius: var(--radius-lg);
@@ -443,6 +447,12 @@ TEMPLATE = """<!DOCTYPE html>
     max-height: 85vh;
     overflow-y: auto;
     box-shadow: var(--shadow-pop);
+    animation: popIn 0.18s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .modal-card h3, .booking-panel h3 { margin: 0 0 2px; font-size: 17px; }
   .modal-card .modal-sub, .booking-panel .modal-sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
@@ -512,11 +522,12 @@ TEMPLATE = """<!DOCTYPE html>
     border-radius: var(--radius-sm);
     padding: 6px 10px;
     cursor: pointer;
-    font-size: 14px;
     color: var(--muted);
-    line-height: 1;
+    display: inline-flex;
+    align-items: center;
     transition: background var(--ease), color var(--ease);
   }
+  .trash-btn svg { width: 14px; height: 14px; }
   .trash-btn:hover { background: var(--surface-alt); color: var(--unavailable); }
   .btn-submit-times {
     width: 100%;
@@ -545,10 +556,14 @@ TEMPLATE = """<!DOCTYPE html>
     font-size: 14px;
     text-align: center;
     text-decoration: none;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     box-sizing: border-box;
     transition: filter var(--ease), transform var(--ease);
   }
+  .modal-actions svg { width: 14px; height: 14px; }
   .modal-actions button:hover, .modal-actions a:hover { filter: brightness(1.08); transform: translateY(-1px); }
   .modal-actions .btn-primary { background: var(--available); color: white; }
   .modal-actions .btn-danger { background: var(--unavailable); color: white; }
@@ -620,6 +635,18 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <script>
+// Small inline icon set (stroke="currentColor" so each one picks up
+// whatever color/theme its container sets) -- used in place of emoji for
+// a cleaner, consistent look across light and dark mode.
+const ICONS = {
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0l-1 14a1 1 0 01-1 1H7a1 1 0 01-1-1L5 6h14z"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 1010.5 10.5z"/></svg>',
+};
+
 const FLOORS = __FLOORS_JSON__;
 let currentFloorIndex = 0;
 let ROOMS = FLOORS[currentFloorIndex].rooms;
@@ -791,7 +818,7 @@ function renderBookingForm(room, date, slot) {
     <div class="time-summary-bar">
       <div class="time-summary-text"><strong>${room.name}</strong>: ${clickedStart} ${formatDisplayDate(date)} until&hellip;</div>
       <select id="f_end">${optionTags(endOptions, clickedEnd)}</select>
-      <button type="button" class="trash-btn" id="f_remove" title="Cancel this booking">&#128465;</button>
+      <button type="button" class="trash-btn" id="f_remove" title="Cancel this booking">${ICONS.trash}</button>
     </div>
     <button class="btn-submit-times" id="f_submit">Submit Times</button>
   `;
@@ -867,8 +894,8 @@ function renderBookingDetails(room, date, slot, details) {
     <div class="detail-row"><span class="label">University email</span>${details.email}</div>
     <div class="detail-row"><span class="label">Meeting information</span>${details.meeting}</div>
     <div class="modal-actions">
-      <button class="btn-secondary" id="d_close">&#10006; Close</button>
-      <a class="btn-secondary" href="/api/bookings/${encodeURIComponent(details.group_id)}/calendar.ics">&#128197; Add to Calendar</a>
+      <button class="btn-secondary" id="d_close">${ICONS.close} Close</button>
+      <a class="btn-secondary" href="/api/bookings/${encodeURIComponent(details.group_id)}/calendar.ics">${ICONS.calendar} Add to Calendar</a>
       <button class="btn-danger" id="d_cancel">Cancel Booking</button>
     </div>
   `;
@@ -968,8 +995,8 @@ async function checkUpcomingReminders() {
     const statusText = next.startMinutes <= nowMinutes ? 'is happening now' : ('starts at ' + next.startTime);
     const extra = upcoming.length > 1 ? ' (+' + (upcoming.length - 1) + ' more today)' : '';
     const textEl = document.getElementById('reminderText');
-    textEl.textContent = '';
-    textEl.append('⏰ Reminder: your booking for ');
+    textEl.innerHTML = ICONS.clock;
+    textEl.append(' Reminder: your booking for ');
     const strong = document.createElement('strong');
     strong.textContent = next.room;
     textEl.append(strong);
@@ -1225,7 +1252,7 @@ dateInput.addEventListener('change', async () => {
 
 const themeToggle = document.getElementById('themeToggle');
 function updateThemeToggleIcon() {
-  themeToggle.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+  themeToggle.innerHTML = document.documentElement.dataset.theme === 'dark' ? ICONS.sun : ICONS.moon;
 }
 themeToggle.addEventListener('click', () => {
   const isDark = document.documentElement.dataset.theme === 'dark';
