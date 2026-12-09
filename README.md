@@ -45,19 +45,26 @@ floor's map.
   "most-booked rooms" chart covering everyone's bookings (no personal info in
   those), plus a "My Bookings" list of just your own, with search, an
   "upcoming only" filter, and cancelling from the list.
-- **QR check-in** (`checkin.html`, at `/qr-codes` and `/checkin/<room>`) —
-  two-factor, in-person confirmation. Booking a room emails the booker a
-  6-digit code (nobody else sees it); every bookable room/desk also gets a
-  printable QR code (`/qr-codes`) that opens that room's check-in page.
-  Confirming needs both: scanning the room's QR (so you're physically
-  there) and typing in the code from the email (so it's genuinely the
-  booker, not just whoever's standing in the room). Must happen within 15
-  minutes of the booking's start time (`CHECK_IN_WINDOW` in `server.py`) —
-  too early, too late, or a wrong code all show an explanatory message
-  instead of letting the check-in through. Missing the window auto-releases
-  the room for someone else to book (checked lazily on the next booking
-  read/write, since there's no background scheduler on this hosting setup
-  — see `_release_expired_bookings()` in `server.py`).
+- **QR check-in** (`checkin.html`, at `/checkin/<room>`) — two-factor,
+  in-person confirmation, with no login needed on the device doing the
+  scanning. Booking a room emails the booker a 6-digit code (nobody else
+  sees it). A QR code posted physically in each room opens that room's
+  check-in page, which asks for the email the booking was made under plus
+  that code — confirming needs both: scanning the room's QR (so you're
+  physically there) and knowing the email + code from the confirmation
+  email (so it's genuinely the booker, not just whoever's standing in the
+  room). Must happen within 15 minutes of the booking's start time
+  (`CHECK_IN_WINDOW` in `server.py`) — too early, too late, or a wrong
+  email/code all show an explanatory message instead of letting the
+  check-in through. Missing the window auto-releases the room for someone
+  else to book (checked lazily on the next booking read/write, since
+  there's no background scheduler on this hosting setup — see
+  `_release_expired_bookings()` in `server.py`).
+- **Admin QR/tracking page** (`/qr-codes` and `/qr/<room>.png`) — restricted
+  to a single admin account (`ADMIN_EMAIL`, see `DEPLOY.md`), not students.
+  A printable sheet of every bookable room/desk's QR code to stick up in
+  that room, each one also listing its upcoming bookings (who, when,
+  checked in or not) so the admin can track bookings room by room.
 
 ## Setup
 
@@ -106,17 +113,17 @@ To make it reachable by other people (students/staff, not just you), see
 - Accounts have no email verification at signup — anyone can sign up with
   any email address with nothing confirming they own it (password reset
   does require owning the inbox, via a real emailed link).
-- No staff/student permission difference — every account behaves the same:
-  it can see full details of, and cancel, only its own bookings.
+- No staff/student permission difference beyond the single `ADMIN_EMAIL`
+  account — every other account behaves the same: it can see full details
+  of, and cancel, only its own bookings.
 - QR check-in doesn't verify physical location (no GPS/Bluetooth check) —
   the check-in page is a plain URL, so nothing stops someone from typing it
-  in directly instead of scanning the code on the wall. The email code is
-  what actually proves it's the booker and not a stranger who found the
-  URL; scanning the room's QR is there to make "walk to the room" the
-  natural way in, not a technical guarantee that the phone scanning it is
+  in directly instead of scanning the code on the wall. The email + code
+  pair is what actually proves it's the booker and not a stranger who found
+  the URL; scanning the room's QR is there to make "walk to the room" the
+  natural way in, not a technical guarantee that whoever scans it is
   physically present (someone could still just as easily open the URL
-  remotely if they already had the emailed code, e.g. by asking the booker
-  for it).
+  remotely if they already had the booker's email + emailed code).
 - `PUBLIC_HOLIDAYS` in `build_app.py` holds Malaysia's national public
   holidays for 2026-2027. Several of them (Chinese New Year, Hari Raya
   Aidilfitri, Hari Raya Haji, Wesak Day, Awal Muharram, Maulidur Rasul)

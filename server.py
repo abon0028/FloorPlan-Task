@@ -48,8 +48,8 @@ RESET_TOKEN_LIFETIME = timedelta(hours=1)
 ADVANCE_BOOKING_DAYS = 14
 # How long after a booking's start time its QR check-in stays open. Scanning
 # before this (room was never visited) or after (check-in window closed) is
-# rejected -- see check_in_booking() below. No automatic cancellation of a
-# missed check-in happens; it's just recorded as "not checked in."
+# rejected -- see checkin_submit() below. Missing the window auto-releases
+# the room -- see _release_expired_bookings().
 CHECK_IN_WINDOW = timedelta(minutes=15)
 
 
@@ -203,22 +203,53 @@ def _generate_checkin_code():
     return str(secrets.randbelow(900000) + 100000)
 
 
-def _checkin_status(db, user_id, room_name):
-    """Works out the QR check-in status of whichever of the caller's own
-    bookings for `room_name` today is most relevant right now: already
-    checked in, open for check-in, too early, or the 15-minute window has
-    closed. Only looks at today's date -- a booking for another day isn't
-    "too early" in any useful sense, it's just not what a QR scan right now
-    is about."""
+def _upcoming_bookings_by_room(db):
+    """Every upcoming (today or later) booking, one entry per group_id,
+    grouped by room_name -- powers the admin QR/tracking page so the admin
+    can see who booked what without needing each student's own 'My
+    Bookings' view."""
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    rows = db.execute(
+        "SELECT * FROM bookings WHERE date >= ? ORDER BY date ASC, start_time ASC",
+        (today_str,),
+    ).fetchall()
+    grouped = {}
+    for row in rows:
+        gid = row["group_id"]
+        if gid not in grouped:
+            grouped[gid] = {
+                "room": row["room_name"],
+                "date": row["date"],
+                "startTime": row["start_time"],
+                "endTime": row["end_time"],
+                "name": row["name"],
+                "email": row["email"],
+                "checkedInAt": row["checked_in_at"],
+            }
+    by_room = {}
+    for b in grouped.values():
+        by_room.setdefault(b["room"], []).append(b)
+    return by_room
+
+
+def _find_checkin_booking(db, room_name, email):
+    """Finds today's booking for `room_name` made under `email` (case-
+    insensitive) that check-in applies to right now. No session/login
+    involved -- this is the whole point of the in-person flow: whoever is
+    physically at the room's QR proves it by typing the email + code from
+    the booking confirmation, not by being logged in on that device.
+    Returns (row, error_message, status_code) -- row is None if
+    error_message is set."""
     now = datetime.now(timezone.utc)
     today_str = now.strftime("%Y-%m-%d")
     rows = db.execute(
-        """SELECT group_id, date, start_time, end_time, checked_in_at
-           FROM bookings
-           WHERE room_name = ? AND date = ? AND user_id = ?
-           GROUP BY group_id""",
-        (room_name, today_str, user_id),
+        """SELECT * FROM bookings
+           WHERE room_name = ? AND date = ? AND lower(email) = ? AND checked_in_at IS NULL
+           ORDER BY start_time ASC""",
+        (room_name, today_str, email.lower()),
     ).fetchall()
+    if not rows:
+        return None, "No booking found for that email, for this room, today.", 404
 
     candidates = []
     for row in rows:
@@ -226,26 +257,17 @@ def _checkin_status(db, user_id, room_name):
         candidates.append((row, start_dt, start_dt + CHECK_IN_WINDOW))
 
     for row, start_dt, window_end in candidates:
-        if row["checked_in_at"]:
-            return {
-                "status": "checked_in", "groupId": row["group_id"],
-                "startTime": row["start_time"], "endTime": row["end_time"],
-            }
-    for row, start_dt, window_end in candidates:
         if start_dt <= now <= window_end:
-            return {
-                "status": "ready", "groupId": row["group_id"],
-                "startTime": row["start_time"], "endTime": row["end_time"],
-            }
+            return row, None, 200
+
     future = [c for c in candidates if c[1] > now]
     if future:
-        row, _, _ = min(future, key=lambda c: c[1])
-        return {"status": "too_early", "groupId": row["group_id"], "startTime": row["start_time"], "endTime": row["end_time"]}
-    past = [c for c in candidates if c[2] < now]
-    if past:
-        row, _, _ = max(past, key=lambda c: c[2])
-        return {"status": "window_closed", "groupId": row["group_id"], "startTime": row["start_time"], "endTime": row["end_time"]}
-    return {"status": "none"}
+        row, start_dt, _ = min(future, key=lambda c: c[1])
+        return None, "Too early -- check-in opens at " + row["start_time"] + ".", 400
+    # Anything past its window would already have been deleted by
+    # _release_expired_bookings, called right before this -- but just in
+    # case of a race, report it rather than crash.
+    return None, "The 15-minute check-in window has closed.", 400
 
 
 def get_db():
@@ -327,6 +349,22 @@ def login_required(view):
             if request.path.startswith("/api/"):
                 return jsonify({"error": "login required"}), 401
             return redirect(url_for("login_page"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def admin_required(view):
+    """Restricts a route to the single admin account (ADMIN_EMAIL env var --
+    see DEPLOY.md), for pages meant for tracking bookings rather than for
+    students/staff to browse. Must be used after @login_required so
+    session["email"] is already populated."""
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+        if not admin_email or session.get("email", "").lower() != admin_email:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "admin only"}), 403
+            return "Admin only.", 403
         return view(*args, **kwargs)
     return wrapped
 
@@ -735,67 +773,44 @@ def booking_calendar(group_id):
 
 
 @app.route("/checkin/<room_name>")
-@login_required
 def checkin_page(room_name):
+    # Deliberately not @login_required -- this is the page meant to be
+    # opened by scanning the room's physical QR code, possibly on a device
+    # that was never logged in to this app at all. Ownership of the
+    # booking is proven by the email + code form on the page instead.
     return send_from_directory(APP_DIR, "checkin.html")
 
 
-@app.route("/api/checkin-status")
-@login_required
-def checkin_status():
-    room = request.args.get("room")
-    if not room:
-        return jsonify({"error": "room query param required"}), 400
-    db = get_db()
-    _release_expired_bookings(db)
-    return jsonify(_checkin_status(db, session["user_id"], room))
-
-
 @app.route("/api/checkin", methods=["POST"])
-@login_required
 def checkin_submit():
     data = request.get_json(force=True, silent=True) or {}
-    group_id = data.get("group_id")
+    room = (data.get("room") or "").strip()
+    email = (data.get("email") or "").strip().lower()
     code = (data.get("code") or "").strip()
-    if not group_id:
-        return jsonify({"error": "group_id required"}), 400
+    if not room:
+        return jsonify({"error": "room required"}), 400
+    if not email or not EMAIL_RE.match(email):
+        return jsonify({"error": "enter the email you booked with"}), 400
     if not code:
         return jsonify({"error": "enter the code from your booking confirmation email"}), 400
 
     db = get_db()
     _release_expired_bookings(db)
-    rows = db.execute("SELECT * FROM bookings WHERE group_id = ?", (group_id,)).fetchall()
-    if not rows:
-        # Either it never existed, or (most likely, if the window had
-        # already passed) _release_expired_bookings just deleted it --
-        # either way, from the caller's point of view the room is gone.
-        return jsonify({"error": "booking not found -- it may have been released after the check-in window closed"}), 404
-    row = rows[0]
-    if row["user_id"] != session["user_id"]:
-        return jsonify({"error": "you can only check in to your own bookings"}), 403
-    if row["checked_in_at"]:
-        return jsonify({"error": "already checked in"}), 409
-
-    # Re-derive the window server-side rather than trusting whatever the
-    # client last saw from /api/checkin-status -- that's just a snapshot,
-    # and time has kept moving since the page loaded.
-    now = datetime.now(timezone.utc)
-    start_dt = datetime.strptime(row["date"] + " " + row["start_time"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
-    window_end = start_dt + CHECK_IN_WINDOW
-    if now < start_dt:
-        return jsonify({"error": "too early -- check-in opens at " + row["start_time"]}), 400
-    if now > window_end:
-        return jsonify({"error": "the 15-minute check-in window has closed"}), 400
+    row, error, status = _find_checkin_booking(db, room, email)
+    if error:
+        return jsonify({"error": error}), status
     if code != row["checkin_code"]:
         return jsonify({"error": "incorrect code -- check your booking confirmation email"}), 400
 
-    db.execute("UPDATE bookings SET checked_in_at = ? WHERE group_id = ?", (now.isoformat(), group_id))
+    now = datetime.now(timezone.utc)
+    db.execute("UPDATE bookings SET checked_in_at = ? WHERE group_id = ?", (now.isoformat(), row["group_id"]))
     db.commit()
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "startTime": row["start_time"], "endTime": row["end_time"]})
 
 
 @app.route("/qr/<room_name>.png")
 @login_required
+@admin_required
 def room_qr_code(room_name):
     checkin_url = request.host_url.rstrip("/") + "/checkin/" + quote(room_name)
     img = qrcode.make(checkin_url)
@@ -807,10 +822,15 @@ def room_qr_code(room_name):
 
 @app.route("/qr-codes")
 @login_required
+@admin_required
 def qr_codes_page():
-    """A printable reference page: every bookable room/desk with a QR code
-    that opens that room's check-in page. Meant to be printed and stuck up
-    in each room -- not something students browse day to day."""
+    """Admin-only: a printable sheet of every bookable room/desk's QR code
+    (to print and stick up in each room), plus who has it booked -- lets
+    the admin track bookings room by room without seeing each student's
+    'My Bookings' view. Not linked from anywhere students see."""
+    db = get_db()
+    _release_expired_bookings(db)
+    bookings_by_room = _upcoming_bookings_by_room(db)
     rooms = _load_bookable_rooms()
     cards = []
     current_floor = None
@@ -821,11 +841,23 @@ def qr_codes_page():
             current_floor = r["floor"]
             cards.append(f"<h2>{html_escape(current_floor)}</h2><div class='qr-grid'>")
         qr_src = "/qr/" + quote(r["name"]) + ".png"
+        bookings_html = ""
+        for b in bookings_by_room.get(r["name"], []):
+            status = "Checked in" if b["checkedInAt"] else "Not checked in"
+            status_class = "checked-in" if b["checkedInAt"] else ""
+            bookings_html += (
+                f"<li class='{status_class}'>"
+                f"{html_escape(b['date'])} {html_escape(b['startTime'])}-{html_escape(b['endTime'])} &mdash; "
+                f"{html_escape(b['name'])} ({html_escape(b['email'])}) &mdash; {status}"
+                "</li>"
+            )
+        bookings_block = f"<ul class='qr-bookings'>{bookings_html}</ul>" if bookings_html else "<div class='qr-none'>No upcoming bookings</div>"
         cards.append(
             "<div class='qr-card'>"
             f"<img src='{qr_src}' alt='QR code for {html_escape(r['name'])}'>"
             f"<div class='qr-name'>{html_escape(r['name'])}</div>"
             f"<div class='qr-kind'>{html_escape(r['kind'].title())}</div>"
+            f"{bookings_block}"
             "</div>"
         )
     if current_floor is not None:
@@ -851,22 +883,26 @@ def qr_codes_page():
   h1 {{ font-family: var(--font-heading); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent); font-size: 22px; }}
   .sub {{ color: var(--muted); font-size: 13px; margin: 0 0 24px; }}
   h2 {{ font-family: var(--font-heading); font-size: 15px; margin: 28px 0 10px; }}
-  .qr-grid {{ display: flex; flex-wrap: wrap; gap: 16px; }}
+  .qr-grid {{ display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }}
   .qr-card {{
     background: white; border: 1px solid var(--border); border-radius: 12px;
-    padding: 14px; width: 160px; text-align: center; page-break-inside: avoid;
+    padding: 14px; width: 220px; text-align: center; page-break-inside: avoid;
   }}
-  .qr-card img {{ width: 100%; height: auto; display: block; }}
+  .qr-card img {{ width: 100%; height: auto; display: block; max-width: 160px; margin: 0 auto; }}
   .qr-name {{ font-weight: 700; font-size: 13px; margin-top: 8px; }}
   .qr-kind {{ color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }}
+  .qr-bookings {{ list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--border); text-align: left; font-size: 11px; color: var(--ink); }}
+  .qr-bookings li {{ margin-bottom: 6px; line-height: 1.4; }}
+  .qr-bookings li.checked-in {{ color: #16a34a; font-weight: 600; }}
+  .qr-none {{ margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11px; color: var(--muted); }}
   a {{ color: var(--accent); }}
   @media print {{ a.no-print, .no-print {{ display: none; }} }}
 </style>
 </head>
 <body>
 <p class="no-print"><a href="/">&larr; Back to map</a></p>
-<h1>Room Check-In QR Codes</h1>
-<p class="sub">Print this page and put each room's code up in that room. Scanning it opens that room's check-in page, which only lets the person who booked it confirm within {int(CHECK_IN_WINDOW.total_seconds() // 60)} minutes of the booking's start time.</p>
+<h1>Room Check-In QR Codes (Admin)</h1>
+<p class="sub">Print this page and put each room's code up in that room -- this page itself is admin-only, not for students. Scanning the QR opens that room's check-in page, which asks for the booker's email + the code from their confirmation email, and only confirms within {int(CHECK_IN_WINDOW.total_seconds() // 60)} minutes of the booking's start time. Each room's upcoming bookings are listed below its code for tracking.</p>
 {"".join(cards)}
 </body>
 </html>"""

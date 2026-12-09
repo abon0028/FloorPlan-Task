@@ -90,6 +90,16 @@ password won't work here):
 
 Any other SMTP provider works the same way — just use its host/port instead.
 
+## 6b. Set the admin account
+
+Still on the same **Environment variables** section, add:
+
+- `ADMIN_EMAIL` — the email of the account (sign up for it first, same as any
+  other account) that should be allowed to see `/qr-codes` — the printable
+  sheet of every room's QR code plus who's booked each room. This page is
+  **not** for students; without `ADMIN_EMAIL` set, nobody can reach it at
+  all, even logged in.
+
 ## 7. Reload
 
 Click the big green **Reload** button at the top of the **Web** tab. Your
