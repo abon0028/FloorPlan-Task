@@ -32,6 +32,7 @@ from functools import wraps
 from html import escape as html_escape
 
 import qrcode
+import requests
 from flask import Flask, g, jsonify, redirect, request, send_file, send_from_directory, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -96,15 +97,45 @@ app.secret_key = _get_or_create_secret_key()
 
 
 def send_email(to_address, subject, body):
-    """Send a plain-text email via SMTP, configured with environment
-    variables (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM --
-    see DEPLOY.md). With no SMTP_HOST set (e.g. running locally without
-    setting any of this up), prints the email to the console instead, so
-    the reset flow is still fully testable without real SMTP credentials."""
+    """Sends a plain-text email, preferring (in order):
+
+    1. SendGrid's HTTPS API (SENDGRID_API_KEY + SMTP_FROM env vars) -- the
+       default recommendation, since PythonAnywhere's free tier blocks
+       outbound SMTP to everything except Gmail's servers, and even that
+       exception can break with "Network is unreachable" if Google
+       rotates the IPs PythonAnywhere's firewall whitelist is pinned to.
+       An HTTPS API isn't affected by either restriction.
+    2. Raw SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM)
+       -- for a paid PythonAnywhere plan (unrestricted outbound network)
+       or running elsewhere.
+    3. With neither configured (e.g. running locally with nothing set up),
+       prints the email to the console instead, so the reset/booking
+       flows stay fully testable without real email credentials.
+
+    See DEPLOY.md for setting any of this up."""
+    sendgrid_key = os.environ.get("SENDGRID_API_KEY")
+    if sendgrid_key:
+        from_address = os.environ.get("SMTP_FROM")
+        if not from_address:
+            raise RuntimeError("SMTP_FROM must be set (to a SendGrid-verified sender) when SENDGRID_API_KEY is set")
+        resp = requests.post(
+            "https://api.sendgrid.com/v3/mail/send",
+            headers={"Authorization": f"Bearer {sendgrid_key}"},
+            json={
+                "personalizations": [{"to": [{"email": to_address}]}],
+                "from": {"email": from_address},
+                "subject": subject,
+                "content": [{"type": "text/plain", "value": body}],
+            },
+            timeout=10,
+        )
+        resp.raise_for_status()
+        return
+
     host = os.environ.get("SMTP_HOST")
     if not host:
         print("=" * 60, flush=True)
-        print("[dev] No SMTP_HOST configured -- printing email instead of sending it.", flush=True)
+        print("[dev] No SENDGRID_API_KEY or SMTP_HOST configured -- printing email instead of sending it.", flush=True)
         print(f"To: {to_address}\nSubject: {subject}\n\n{body}", flush=True)
         print("=" * 60, flush=True)
         return

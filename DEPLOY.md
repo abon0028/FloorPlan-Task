@@ -68,27 +68,54 @@ Still on the **Web** tab, under **Environment variables**, add:
   this, `server.py` generates and persists its own key in a local file
   instead — also fine, just slightly less standard practice.
 
-## 6. Set up email for password resets (optional, but recommended)
+## 6. Set up email for password resets and booking confirmations (optional, but recommended)
 
-Without this, "Forgot password" still works for testing — it just prints the
-reset link to the app's log output (visible from the log links on the
-**Web** tab) instead of emailing it, which isn't something you want real
-users to have to ask you for.
+Without this, those emails still "work" for testing — the server just prints
+them to its log output (visible from the log links on the **Web** tab)
+instead of actually sending them, which isn't something you want real users
+to have to ask you for.
 
-To send real emails, add these as more **Environment variables** (same place
-as `SECRET_KEY`). The easiest option is a Gmail account with an
-[App Password](https://myaccount.google.com/apppasswords) (requires 2-Step
-Verification turned on for that Google account first — a regular Gmail
-password won't work here):
+**Important:** PythonAnywhere's free tier blocks outbound network
+connections except HTTP(S) to a whitelist of sites, plus one firewall
+exception for Gmail's SMTP servers specifically. That Gmail exception is
+pinned to Gmail's IP addresses rather than its hostname, so it can silently
+break (`[Errno 101] Network is unreachable` in the error log) whenever
+Google rotates those IPs, until PythonAnywhere's staff update their
+whitelist. Raw SMTP to anything else (Outlook/Office365, Yahoo, a custom
+domain's mail server, etc.) is blocked outright on the free tier, full stop.
 
-- `SMTP_HOST` — `smtp.gmail.com`
+### Recommended: SendGrid (HTTPS API, not SMTP)
+
+Because this goes over HTTPS instead of a raw socket, it isn't affected by
+either restriction above.
+
+1. Sign up free at [sendgrid.com](https://sendgrid.com).
+2. Under **Settings → Sender Authentication**, verify a "single sender" —
+   an email address you actually control; SendGrid will email *that*
+   address a confirmation link.
+3. Under **Settings → API Keys**, create a key (Full Access, or at least
+   Mail Send).
+4. Add these **Environment variables** on the **Web** tab:
+   - `SENDGRID_API_KEY` — the key from step 3.
+   - `SMTP_FROM` — the address you verified in step 2.
+
+### Alternative: raw SMTP (Gmail only works reliably on a paid plan)
+
+If you'd rather use SMTP directly — e.g. you've upgraded to a paid
+PythonAnywhere plan, which removes the network restriction entirely — add
+these instead (leave `SENDGRID_API_KEY` unset, since it takes priority if
+both are set):
+
+- `SMTP_HOST` — `smtp.gmail.com`, using a Gmail account with an
+  [App Password](https://myaccount.google.com/apppasswords) (requires
+  2-Step Verification turned on first — a regular Gmail password won't
+  work here). Any other SMTP provider works the same way on a paid plan —
+  just use its host/port instead.
 - `SMTP_PORT` — `587`
 - `SMTP_USER` — the Gmail address sending the emails
 - `SMTP_PASSWORD` — the 16-character App Password (not your regular Gmail
   password)
 - `SMTP_FROM` — optional, defaults to `SMTP_USER` if not set
-
-Any other SMTP provider works the same way — just use its host/port instead.
 
 ## 6b. Set the admin account
 

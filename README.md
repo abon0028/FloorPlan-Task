@@ -38,8 +38,9 @@ floor's map.
   `signup.html`), so multiple students and staff can use the same
   deployment. Everyone can only view full details of, or cancel, their own
   bookings — not anyone else's. Includes "Forgot password" (`forgot_password.html`
-  / `reset_password.html`) — emails a time-limited reset link via SMTP (see
-  `DEPLOY.md`); locally, with no SMTP configured, the link is printed to the
+  / `reset_password.html`) — emails a time-limited reset link via SendGrid's
+  HTTPS API, or SMTP as a fallback (see `DEPLOY.md`); locally, with neither
+  configured, the link is printed to the
   console instead, so the flow is still fully testable.
 - **Bookings overview** (`overview.html`, at `/overview`) — stat cards and a
   "most-booked rooms" chart covering everyone's bookings (no personal info in
