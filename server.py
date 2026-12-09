@@ -30,7 +30,6 @@ from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from functools import wraps
 from html import escape as html_escape
-from urllib.parse import quote
 
 import qrcode
 from flask import Flask, g, jsonify, redirect, request, send_file, send_from_directory, session, url_for
@@ -808,11 +807,11 @@ def checkin_submit():
     return jsonify({"ok": True, "startTime": row["start_time"], "endTime": row["end_time"]})
 
 
-@app.route("/qr/<room_name>.png")
+@app.route("/qr/floor/<int:floor_id>.png")
 @login_required
 @admin_required
-def room_qr_code(room_name):
-    checkin_url = request.host_url.rstrip("/") + "/checkin/" + quote(room_name)
+def floor_qr_code(floor_id):
+    checkin_url = request.host_url.rstrip("/") + "/checkin/floor/" + str(floor_id)
     img = qrcode.make(checkin_url)
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -820,55 +819,73 @@ def room_qr_code(room_name):
     return send_file(buf, mimetype="image/png")
 
 
+@app.route("/checkin/floor/<int:floor_id>")
+def checkin_floor_page(floor_id):
+    # Also deliberately not @login_required -- see checkin_page() above.
+    # One QR per floor (posted on a table, not per room/desk) means the
+    # page itself has to ask which room/desk too, since the QR alone no
+    # longer identifies it.
+    return send_from_directory(APP_DIR, "checkin.html")
+
+
 @app.route("/qr-codes")
 @login_required
 @admin_required
 def qr_codes_page():
-    """Admin-only: a printable sheet of every bookable room/desk's QR code
-    (to print and stick up in each room), plus who has it booked -- lets
-    the admin track bookings room by room without seeing each student's
-    'My Bookings' view. Not linked from anywhere students see."""
+    """Admin-only: one printable QR code per floor (meant for a table on
+    that floor, not one per room/desk), plus a room-by-room list of who's
+    booked what for tracking. Not linked from anywhere students see."""
     db = get_db()
     _release_expired_bookings(db)
     bookings_by_room = _upcoming_bookings_by_room(db)
     rooms = _load_bookable_rooms()
-    cards = []
+    floors = []
     current_floor = None
     for r in rooms:
         if r["floor"] != current_floor:
-            if current_floor is not None:
-                cards.append("</div>")
             current_floor = r["floor"]
-            cards.append(f"<h2>{html_escape(current_floor)}</h2><div class='qr-grid'>")
-        qr_src = "/qr/" + quote(r["name"]) + ".png"
-        bookings_html = ""
-        for b in bookings_by_room.get(r["name"], []):
-            status = "Checked in" if b["checkedInAt"] else "Not checked in"
-            status_class = "checked-in" if b["checkedInAt"] else ""
-            bookings_html += (
-                f"<li class='{status_class}'>"
-                f"{html_escape(b['date'])} {html_escape(b['startTime'])}-{html_escape(b['endTime'])} &mdash; "
-                f"{html_escape(b['name'])} ({html_escape(b['email'])}) &mdash; {status}"
-                "</li>"
+            floors.append({"floor_id": r["floor_id"], "label": current_floor, "rooms": []})
+        floors[-1]["rooms"].append(r)
+
+    cards = []
+    for floor in floors:
+        qr_src = "/qr/floor/" + str(floor["floor_id"]) + ".png"
+        room_items = ""
+        for r in floor["rooms"]:
+            bookings_html = ""
+            for b in bookings_by_room.get(r["name"], []):
+                status = "Checked in" if b["checkedInAt"] else "Not checked in"
+                status_class = "checked-in" if b["checkedInAt"] else ""
+                bookings_html += (
+                    f"<li class='{status_class}'>"
+                    f"{html_escape(b['date'])} {html_escape(b['startTime'])}-{html_escape(b['endTime'])} &mdash; "
+                    f"{html_escape(b['name'])} ({html_escape(b['email'])}) &mdash; {status}"
+                    "</li>"
+                )
+            bookings_block = f"<ul class='room-bookings'>{bookings_html}</ul>" if bookings_html else "<div class='room-none'>No upcoming bookings</div>"
+            room_items += (
+                "<div class='room-row'>"
+                f"<div class='room-id'>{html_escape(r['name'])} <span class='room-kind'>({html_escape(r['kind'].title())})</span></div>"
+                f"{bookings_block}"
+                "</div>"
             )
-        bookings_block = f"<ul class='qr-bookings'>{bookings_html}</ul>" if bookings_html else "<div class='qr-none'>No upcoming bookings</div>"
         cards.append(
-            "<div class='qr-card'>"
-            f"<img src='{qr_src}' alt='QR code for {html_escape(r['name'])}'>"
-            f"<div class='qr-name'>{html_escape(r['name'])}</div>"
-            f"<div class='qr-kind'>{html_escape(r['kind'].title())}</div>"
-            f"{bookings_block}"
+            f"<h2>{html_escape(floor['label'])}</h2>"
+            "<div class='floor-block'>"
+            "<div class='floor-qr'>"
+            f"<img src='{qr_src}' alt='QR code for {html_escape(floor['label'])}'>"
+            "<div class='qr-caption'>Print &amp; place on this floor's table</div>"
+            "</div>"
+            f"<div class='floor-rooms'>{room_items}</div>"
             "</div>"
         )
-    if current_floor is not None:
-        cards.append("</div>")
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Room QR Codes - Campus Spaces</title>
+<title>Floor QR Codes - Campus Spaces</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
@@ -883,26 +900,32 @@ def qr_codes_page():
   h1 {{ font-family: var(--font-heading); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent); font-size: 22px; }}
   .sub {{ color: var(--muted); font-size: 13px; margin: 0 0 24px; }}
   h2 {{ font-family: var(--font-heading); font-size: 15px; margin: 28px 0 10px; }}
-  .qr-grid {{ display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }}
-  .qr-card {{
+  .floor-block {{ display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }}
+  .floor-qr {{
     background: white; border: 1px solid var(--border); border-radius: 12px;
-    padding: 14px; width: 220px; text-align: center; page-break-inside: avoid;
+    padding: 14px; width: 180px; text-align: center; page-break-inside: avoid; flex-shrink: 0;
   }}
-  .qr-card img {{ width: 100%; height: auto; display: block; max-width: 160px; margin: 0 auto; }}
-  .qr-name {{ font-weight: 700; font-size: 13px; margin-top: 8px; }}
-  .qr-kind {{ color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }}
-  .qr-bookings {{ list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--border); text-align: left; font-size: 11px; color: var(--ink); }}
-  .qr-bookings li {{ margin-bottom: 6px; line-height: 1.4; }}
-  .qr-bookings li.checked-in {{ color: #16a34a; font-weight: 600; }}
-  .qr-none {{ margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11px; color: var(--muted); }}
+  .floor-qr img {{ width: 100%; height: auto; display: block; max-width: 150px; margin: 0 auto; }}
+  .qr-caption {{ color: var(--muted); font-size: 11px; margin-top: 8px; }}
+  .floor-rooms {{ flex: 1 1 320px; display: flex; flex-wrap: wrap; gap: 10px; }}
+  .room-row {{
+    background: white; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; width: 230px; font-size: 12px;
+  }}
+  .room-id {{ font-weight: 700; font-size: 13px; }}
+  .room-kind {{ color: var(--muted); font-weight: 400; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }}
+  .room-bookings {{ list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--border); font-size: 11px; color: var(--ink); }}
+  .room-bookings li {{ margin-bottom: 6px; line-height: 1.4; }}
+  .room-bookings li.checked-in {{ color: #16a34a; font-weight: 600; }}
+  .room-none {{ margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11px; color: var(--muted); }}
   a {{ color: var(--accent); }}
   @media print {{ a.no-print, .no-print {{ display: none; }} }}
 </style>
 </head>
 <body>
 <p class="no-print"><a href="/">&larr; Back to map</a></p>
-<h1>Room Check-In QR Codes (Admin)</h1>
-<p class="sub">Print this page and put each room's code up in that room -- this page itself is admin-only, not for students. Scanning the QR opens that room's check-in page, which asks for the booker's email + the code from their confirmation email, and only confirms within {int(CHECK_IN_WINDOW.total_seconds() // 60)} minutes of the booking's start time. Each room's upcoming bookings are listed below its code for tracking.</p>
+<h1>Floor Check-In QR Codes (Admin)</h1>
+<p class="sub">One QR code per floor -- print each and place it on that floor's table. Scanning it opens a check-in page asking for the room/desk ID, the booker's email, and the code from their confirmation email, and only confirms within {int(CHECK_IN_WINDOW.total_seconds() // 60)} minutes of the booking's start time. This page itself is admin-only, not for students. Each room's upcoming bookings are listed for tracking.</p>
 {"".join(cards)}
 </body>
 </html>"""

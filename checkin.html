@@ -141,8 +141,12 @@
   <button type="button" class="theme-toggle" id="themeToggle" title="Toggle dark mode"></button>
   <h1>Room Check-In</h1>
   <p class="sub" id="roomName">Loading&hellip;</p>
-  <p class="status-text" id="statusText">Enter the email you booked with and the code from your confirmation email.</p>
+  <p class="status-text" id="statusText">Enter your room/desk ID, the email you booked with, and the code from your confirmation email.</p>
   <form id="checkinForm">
+    <div class="field" id="roomField">
+      <label for="roomInput">Room / Desk ID</label>
+      <input type="text" id="roomInput" placeholder="e.g. G-D01" autocomplete="off" required>
+    </div>
     <div class="field">
       <label for="emailInput">Email you booked with</label>
       <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email" required>
@@ -169,8 +173,25 @@ function escapeHtml(s) {
   return d.innerHTML;
 }
 
-const roomName = decodeURIComponent(location.pathname.replace(/^\/checkin\//, ''));
-document.getElementById('roomName').textContent = roomName;
+// Two ways to land here: /checkin/<room> (a specific room's own link, e.g.
+// from "My Bookings" -- room is already known) or /checkin/floor/<floor_id>
+// (one QR per floor, posted on a table -- room isn't known yet, so the
+// page has to ask for it too).
+const floorMatch = location.pathname.match(/^\/checkin\/floor\/(\d+)$/);
+const knownRoom = floorMatch ? null : decodeURIComponent(location.pathname.replace(/^\/checkin\//, ''));
+
+const roomField = document.getElementById('roomField');
+const roomInput = document.getElementById('roomInput');
+const roomNameLabel = document.getElementById('roomName');
+
+if (knownRoom) {
+  roomNameLabel.textContent = knownRoom;
+  roomField.style.display = 'none';
+  roomInput.required = false;
+} else {
+  roomNameLabel.textContent = 'Floor check-in';
+  roomInput.focus();
+}
 
 const statusText = document.getElementById('statusText');
 const form = document.getElementById('checkinForm');
@@ -180,9 +201,10 @@ const confirmBtn = document.getElementById('confirmBtn');
 
 form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
+  const room = knownRoom || roomInput.value.trim();
   const email = emailInput.value.trim();
   const code = codeInput.value.trim();
-  if (!email || !code) return;
+  if (!room || !email || !code) return;
 
   confirmBtn.disabled = true;
   confirmBtn.textContent = 'Confirming…';
@@ -192,7 +214,7 @@ form.addEventListener('submit', async (ev) => {
     const res = await fetch('/api/checkin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ room: roomName, email, code }),
+      body: JSON.stringify({ room, email, code }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -200,7 +222,7 @@ form.addEventListener('submit', async (ev) => {
       statusText.classList.add('error');
       return;
     }
-    statusText.innerHTML = ICONS.check + ' Checked in for ' + escapeHtml(body.startTime) + '–' + escapeHtml(body.endTime) + '.';
+    statusText.innerHTML = ICONS.check + ' Checked in to ' + escapeHtml(room) + ' for ' + escapeHtml(body.startTime) + '–' + escapeHtml(body.endTime) + '.';
     statusText.classList.add('success');
     form.style.display = 'none';
   } catch (err) {
