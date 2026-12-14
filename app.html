@@ -115,23 +115,49 @@
   #accountInfo { color: var(--muted); font-size: 13px; }
   #accountInfo a { color: var(--accent); font-weight: 600; text-decoration: none; }
   #accountInfo a:hover { text-decoration: underline; }
-  .navbar {
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .menu-wrap { position: relative; }
+  .hamburger-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 10px;
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: linear-gradient(120deg, #15100f 0%, var(--accent) 100%);
-    padding: 8px 18px;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--ease), transform var(--ease);
   }
-  .navbar a {
-    color: rgba(255,255,255,0.92);
+  .hamburger-btn svg { width: 18px; height: 18px; }
+  .hamburger-btn:hover { background: var(--surface-alt); transform: translateY(-1px); }
+  .nav-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 210px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: 8px;
+  }
+  .nav-dropdown[hidden] { display: none; }
+  .nav-dropdown a {
+    color: var(--ink);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    padding: 7px 14px;
-    border-radius: 999px;
+    padding: 10px 12px;
+    border-radius: 8px;
     transition: background var(--ease), color var(--ease);
   }
-  .navbar a:hover { background: rgba(255,255,255,0.16); color: white; }
+  .nav-dropdown a:hover { background: var(--accent-bg); color: var(--accent); }
   .header-body { padding: 16px 24px 20px; }
   .header-body p { margin: 0; color: var(--muted); font-size: 13px; }
   .legend { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
@@ -550,17 +576,24 @@
 <body>
 <header>
   <div class="topbar">
-    <h1>Campus Spaces</h1>
+    <div class="topbar-left">
+      <div class="menu-wrap">
+        <button type="button" class="hamburger-btn" id="menuToggle" aria-haspopup="true" aria-expanded="false" title="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+        <div class="nav-dropdown" id="navDropdown" hidden>
+          <a href="/">Map</a>
+          <a href="/overview">View all bookings</a>
+          <a href="/floorplan.png" target="_blank" rel="noopener">Campus Map (reference)</a>
+        </div>
+      </div>
+      <h1>Campus Spaces</h1>
+    </div>
     <div style="display:flex; align-items:center; gap:14px;">
       <span id="accountInfo"></span>
       <button type="button" class="theme-toggle" id="themeToggle" title="Toggle dark mode">&#127769;</button>
     </div>
   </div>
-  <nav class="navbar">
-    <a href="/">Map</a>
-    <a href="/overview">View all bookings</a>
-    <a href="/floorplan.png" target="_blank" rel="noopener">Campus Map (reference)</a>
-  </nav>
   <div class="header-body">
     <p>14 floors, 227 bookable rooms &amp; desks in total -- pick a floor, then click a box to book it, per time slot.</p>
     <div class="legend">
@@ -1228,6 +1261,27 @@ dateInput.addEventListener('change', async () => {
   renderHotspots();
   if (selectedId !== null && mapPopover.classList.contains('open')) {
     renderPopoverSlots(ROOMS[selectedId]);
+  }
+});
+
+const menuToggle = document.getElementById('menuToggle');
+const navDropdown = document.getElementById('navDropdown');
+menuToggle.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const willOpen = navDropdown.hidden;
+  navDropdown.hidden = !willOpen;
+  menuToggle.setAttribute('aria-expanded', String(willOpen));
+});
+document.addEventListener('click', (e) => {
+  if (!navDropdown.hidden && !navDropdown.contains(e.target) && e.target !== menuToggle) {
+    navDropdown.hidden = true;
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !navDropdown.hidden) {
+    navDropdown.hidden = true;
+    menuToggle.setAttribute('aria-expanded', 'false');
   }
 });
 
