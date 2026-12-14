@@ -99,20 +99,41 @@ app.secret_key = _get_or_create_secret_key()
 def send_email(to_address, subject, body):
     """Sends a plain-text email, preferring (in order):
 
-    1. SendGrid's HTTPS API (SENDGRID_API_KEY + SMTP_FROM env vars) -- the
-       default recommendation, since PythonAnywhere's free tier blocks
-       outbound SMTP to everything except Gmail's servers, and even that
-       exception can break with "Network is unreachable" if Google
-       rotates the IPs PythonAnywhere's firewall whitelist is pinned to.
-       An HTTPS API isn't affected by either restriction.
-    2. Raw SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM)
+    1. Resend's HTTPS API (RESEND_API_KEY + SMTP_FROM env vars).
+    2. SendGrid's HTTPS API (SENDGRID_API_KEY + SMTP_FROM env vars).
+       Either HTTPS API is the recommendation, since PythonAnywhere's free
+       tier blocks outbound SMTP to everything except Gmail's servers, and
+       even that exception can break with "Network is unreachable" (or an
+       unexpectedly closed connection) if Google rotates the IPs
+       PythonAnywhere's firewall whitelist is pinned to. An HTTPS API isn't
+       affected by either restriction.
+    3. Raw SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM)
        -- for a paid PythonAnywhere plan (unrestricted outbound network)
        or running elsewhere.
-    3. With neither configured (e.g. running locally with nothing set up),
+    4. With none configured (e.g. running locally with nothing set up),
        prints the email to the console instead, so the reset/booking
        flows stay fully testable without real email credentials.
 
     See DEPLOY.md for setting any of this up."""
+    resend_key = os.environ.get("RESEND_API_KEY")
+    if resend_key:
+        from_address = os.environ.get("SMTP_FROM")
+        if not from_address:
+            raise RuntimeError("SMTP_FROM must be set (to a Resend-verified sender) when RESEND_API_KEY is set")
+        resp = requests.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": f"Bearer {resend_key}"},
+            json={
+                "from": from_address,
+                "to": [to_address],
+                "subject": subject,
+                "text": body,
+            },
+            timeout=10,
+        )
+        resp.raise_for_status()
+        return
+
     sendgrid_key = os.environ.get("SENDGRID_API_KEY")
     if sendgrid_key:
         from_address = os.environ.get("SMTP_FROM")
