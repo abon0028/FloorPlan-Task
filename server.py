@@ -984,6 +984,11 @@ def qr_codes_page():
     return html
 
 
+@app.errorhandler(404)
+def not_found(e):
+    return send_from_directory(APP_DIR, "404.html"), 404
+
+
 if __name__ == "__main__":
     print(f"Database: {DB_PATH}")
     print("Starting server at http://localhost:5000 ...")
