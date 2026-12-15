@@ -254,6 +254,24 @@
   .calendar-link svg { width: 13px; height: 13px; }
   .calendar-link:hover { text-decoration: underline; }
   .empty-state { padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+  .loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .scroll-wrap { overflow-x: auto; border-radius: var(--radius-lg); }
 </style>
 </head>
@@ -289,33 +307,37 @@
     <button type="button" id="reminderDismiss" title="Dismiss">&times;</button>
   </div>
 
-  <div class="stats" id="statCards"></div>
-  <div class="top-rooms">
-    <h2>Most-booked rooms</h2>
-    <div id="topRooms"></div>
-  </div>
+  <div class="loading-state" id="loadingState"><div class="spinner"></div>Loading bookings&hellip;</div>
 
-  <h2 style="font-size: 16px; margin: 0 0 10px;">My bookings</h2>
-  <div class="controls">
-    <input type="text" id="searchBox" placeholder="Search by room or meeting...">
-    <label><input type="checkbox" id="upcomingOnly"> Upcoming only</label>
-  </div>
+  <div id="dataSections" style="display:none">
+    <div class="stats" id="statCards"></div>
+    <div class="top-rooms">
+      <h2>Most-booked rooms</h2>
+      <div id="topRooms"></div>
+    </div>
 
-  <div class="scroll-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Room</th>
-          <th>Date</th>
-          <th>Time</th>
-          <th>Meeting</th>
-          <th>Status</th>
-          <th>Check-in</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
+    <h2 style="font-size: 16px; margin: 0 0 10px;">My bookings</h2>
+    <div class="controls">
+      <input type="text" id="searchBox" placeholder="Search by room or meeting...">
+      <label><input type="checkbox" id="upcomingOnly"> Upcoming only</label>
+    </div>
+
+    <div class="scroll-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Meeting</th>
+            <th>Status</th>
+            <th>Check-in</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -548,10 +570,15 @@ document.getElementById('searchBox').addEventListener('input', renderTable);
 document.getElementById('upcomingOnly').addEventListener('change', renderTable);
 
 loadAccountInfo();
-refreshAll().catch(() => {
-  document.getElementById('tableBody').innerHTML =
-    '<tr><td colspan="6"><div class="empty-state">Could not reach the booking server. Make sure server.py is running and you opened this page via http://localhost:5000/overview.</div></td></tr>';
-});
+refreshAll()
+  .catch(() => {
+    document.getElementById('tableBody').innerHTML =
+      '<tr><td colspan="6"><div class="empty-state">Could not reach the booking server. Make sure server.py is running and you opened this page via http://localhost:5000/overview.</div></td></tr>';
+  })
+  .finally(() => {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('dataSections').style.display = '';
+  });
 </script>
 </body>
 </html>

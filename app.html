@@ -368,6 +368,24 @@
   td.slot-cell.yours:hover { background: var(--yours-bg-hover); }
   td.slot-cell.closed { background: var(--unavailable-bg); cursor: not-allowed; }
   .empty-state { padding: 20px; color: var(--muted); font-size: 13px; text-align: center; }
+  .grid-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 50px 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .map-popover {
     position: absolute;
     display: none;
@@ -632,7 +650,8 @@
     </label>
   </div>
   <div class="closed-notice" id="closedNotice" style="display:none"></div>
-  <div class="grid-scroll">
+  <div class="grid-loading" id="gridLoading" style="display:none"><div class="spinner"></div>Loading bookings&hellip;</div>
+  <div class="grid-scroll" id="gridScroll">
     <table class="schedule" id="scheduleTable"></table>
   </div>
 </div>
@@ -1024,6 +1043,11 @@ async function checkUpcomingReminders() {
   } catch (err) { /* not critical -- just don't show a reminder */ }
 }
 
+function setGridLoading(isLoading) {
+  document.getElementById('gridLoading').style.display = isLoading ? 'flex' : 'none';
+  document.getElementById('gridScroll').style.display = isLoading ? 'none' : '';
+}
+
 async function loadBookingsForDate(date) {
   try {
     const res = await fetch('/api/bookings?date=' + encodeURIComponent(date));
@@ -1256,8 +1280,10 @@ availableOnlyBox.addEventListener('change', () => {
 });
 dateInput.addEventListener('change', async () => {
   closeBookingPanel(); // a pending booking form would otherwise point at the old date
+  setGridLoading(true);
   await loadBookingsForDate(dateInput.value);
   renderGrid(searchBox.value);
+  setGridLoading(false);
   renderHotspots();
   if (selectedId !== null && mapPopover.classList.contains('open')) {
     renderPopoverSlots(ROOMS[selectedId]);
@@ -1340,8 +1366,10 @@ floorSelect.addEventListener('change', () => switchFloor(Number(floorSelect.valu
   loadAccountInfo();
   populateFloorSelect();
   checkUpcomingReminders();
+  setGridLoading(true);
   await loadBookingsForDate(dateInput.value);
   renderGrid('');
+  setGridLoading(false);
   renderHotspots();
 })();
 </script>
