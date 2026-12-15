@@ -222,11 +222,15 @@
     border-radius: 3px;
     cursor: pointer;
     transition: background 0.15s;
+    padding: 0;
+    font: inherit;
+    color: inherit;
   }
   .hotspot:hover { background: rgba(22, 163, 74, 0.32); }
   .hotspot.yours { border-color: var(--yours); background: rgba(217, 119, 6, 0.22); }
   .hotspot.unavailable { border-color: var(--unavailable); background: rgba(220, 38, 38, 0.18); }
   .hotspot.selected { box-shadow: 0 0 0 3px rgba(166, 25, 46, 0.55); z-index: 2; }
+  .hotspot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .grid-panel {
     margin: 0 20px 20px;
     background: var(--surface);
@@ -367,6 +371,28 @@
   td.slot-cell.yours { background: var(--yours-bg); }
   td.slot-cell.yours:hover { background: var(--yours-bg-hover); }
   td.slot-cell.closed { background: var(--unavailable-bg); cursor: not-allowed; }
+  .slot-cell-btn {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    padding: 0;
+  }
+  .slot-cell-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .room-name-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    padding: 0;
+    text-align: left;
+    width: 100%;
+  }
+  .room-name-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .empty-state { padding: 20px; color: var(--muted); font-size: 13px; text-align: center; }
   .grid-loading {
     display: flex;
@@ -596,7 +622,7 @@
   <div class="topbar">
     <div class="topbar-left">
       <div class="menu-wrap">
-        <button type="button" class="hamburger-btn" id="menuToggle" aria-haspopup="true" aria-expanded="false" title="Menu">
+        <button type="button" class="hamburger-btn" id="menuToggle" aria-haspopup="true" aria-expanded="false" aria-label="Menu" title="Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
         <div class="nav-dropdown" id="navDropdown" hidden>
@@ -609,7 +635,7 @@
     </div>
     <div style="display:flex; align-items:center; gap:14px;">
       <span id="accountInfo"></span>
-      <button type="button" class="theme-toggle" id="themeToggle" title="Toggle dark mode">&#127769;</button>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
     </div>
   </div>
   <div class="header-body">
@@ -623,7 +649,7 @@
 </header>
 <div class="reminder-banner" id="reminderBanner" style="display:none">
   <span id="reminderText"></span>
-  <button type="button" id="reminderDismiss" title="Dismiss">&times;</button>
+  <button type="button" id="reminderDismiss" aria-label="Dismiss reminder" title="Dismiss">&times;</button>
 </div>
 <div class="map-panel">
   <div class="floor-switcher">
@@ -632,8 +658,8 @@
   </div>
   <div class="map-wrap" id="mapWrap">
     <img src="/floorplans/floor_00_ground.png" id="floorplanImg" alt="Floor plan">
-    <div class="map-popover" id="mapPopover">
-      <button class="close-btn" id="popoverClose">&times;</button>
+    <div class="map-popover" id="mapPopover" role="dialog" aria-label="Book a room">
+      <button class="close-btn" id="popoverClose" aria-label="Close">&times;</button>
       <h3 id="popoverTitle"></h3>
       <div class="wing-label" id="popoverWing"></div>
       <div class="slot-grid" id="popoverSlots"></div>
@@ -642,8 +668,8 @@
 </div>
 <div class="grid-panel">
   <div class="controls">
-    <input type="text" id="searchBox" placeholder="Search rooms &amp; desks on this floor...">
-    <input type="date" id="bookingDate">
+    <input type="text" id="searchBox" placeholder="Search rooms &amp; desks on this floor..." aria-label="Search rooms and desks on this floor">
+    <input type="date" id="bookingDate" aria-label="Booking date">
     <label class="toggle">
       <input type="checkbox" id="availableOnly">
       Available rooms only
@@ -657,7 +683,7 @@
 </div>
 <div class="booking-panel" id="bookingPanel" style="display:none"></div>
 <div class="modal-overlay" id="bookingModal">
-  <div class="modal-card" id="modalContent"></div>
+  <div class="modal-card" id="modalContent" role="dialog" aria-modal="true" aria-label="Booking details"></div>
 </div>
 
 <script>
@@ -1130,7 +1156,8 @@ function renderHotspots() {
     if (!room.location_box) return;
     const status = roomDateStatus(room, date);
     if (availableOnlyBox.checked && status !== 'available') return;
-    const el = document.createElement('div');
+    const el = document.createElement('button');
+    el.type = 'button';
     el.className = 'hotspot' + (status !== 'available' ? ' ' + status : '') + (i === selectedId ? ' selected' : '');
     const p = pctBox(room.location_box);
     Object.assign(el.style, p);
@@ -1138,6 +1165,7 @@ function renderHotspots() {
       : status === 'yours' ? 'fully booked on ' + date
       : 'available on ' + date;
     el.title = room.name + ' (' + statusText + ')';
+    el.setAttribute('aria-label', room.name + ', ' + statusText);
     el.addEventListener('click', () => openMapPopover(i, el));
     mapWrap.appendChild(el);
   });
@@ -1244,8 +1272,8 @@ function renderGrid(filterText) {
 
       const nameTd = document.createElement('td');
       nameTd.className = 'room-name';
-      nameTd.innerHTML = `<span class="dot ${room.location_box ? 'mapped' : 'unmapped'}"></span>${room.name}`;
-      nameTd.addEventListener('click', () => selectRoom(i));
+      nameTd.innerHTML = `<button type="button" class="room-name-btn"><span class="dot ${room.location_box ? 'mapped' : 'unmapped'}"></span>${room.name}</button>`;
+      nameTd.querySelector('button').addEventListener('click', () => selectRoom(i));
       tr.appendChild(nameTd);
 
       TIME_SLOTS.forEach(slot => {
@@ -1258,8 +1286,14 @@ function renderGrid(filterText) {
         } else {
           const booked = isSlotBooked(room, date, slot);
           td.className = 'slot-cell ' + (booked ? 'yours' : 'available');
-          td.title = room.name + ' - ' + slot + (booked ? ' (your booking - click to view/cancel)' : ' (available - click to book)');
-          td.addEventListener('click', () => openSlotModal(room, date, slot));
+          const label = room.name + ' - ' + slot + (booked ? ' (your booking - click to view/cancel)' : ' (available - click to book)');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slot-cell-btn';
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+          btn.addEventListener('click', () => openSlotModal(room, date, slot));
+          td.appendChild(btn);
         }
         tr.appendChild(td);
       });
@@ -1313,10 +1347,13 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !navDropdown.hidden) {
+  if (e.key !== 'Escape') return;
+  if (!navDropdown.hidden) {
     navDropdown.hidden = true;
     menuToggle.setAttribute('aria-expanded', 'false');
   }
+  if (bookingModal.classList.contains('open')) closeBookingModal();
+  if (mapPopover.classList.contains('open')) closeMapPopover();
 });
 
 const themeToggle = document.getElementById('themeToggle');

@@ -280,7 +280,7 @@
   <div class="topbar">
     <div class="topbar-left">
       <div class="menu-wrap">
-        <button type="button" class="hamburger-btn" id="menuToggle" aria-haspopup="true" aria-expanded="false" title="Menu">
+        <button type="button" class="hamburger-btn" id="menuToggle" aria-haspopup="true" aria-expanded="false" aria-label="Menu" title="Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
         <div class="nav-dropdown" id="navDropdown" hidden>
@@ -293,7 +293,7 @@
     </div>
     <div style="display:flex; align-items:center; gap:14px;">
       <span id="accountInfo"></span>
-      <button type="button" class="theme-toggle" id="themeToggle" title="Toggle dark mode">&#127769;</button>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">&#127769;</button>
     </div>
   </div>
   <div class="header-body">
@@ -304,7 +304,7 @@
 <div class="wrap">
   <div class="reminder-banner" id="reminderBanner" style="display:none">
     <span id="reminderText"></span>
-    <button type="button" id="reminderDismiss" title="Dismiss">&times;</button>
+    <button type="button" id="reminderDismiss" aria-label="Dismiss reminder" title="Dismiss">&times;</button>
   </div>
 
   <div class="loading-state" id="loadingState"><div class="spinner"></div>Loading bookings&hellip;</div>
@@ -318,7 +318,7 @@
 
     <h2 style="font-size: 16px; margin: 0 0 10px;">My bookings</h2>
     <div class="controls">
-      <input type="text" id="searchBox" placeholder="Search by room or meeting...">
+      <input type="text" id="searchBox" placeholder="Search by room or meeting..." aria-label="Search by room or meeting">
       <label><input type="checkbox" id="upcomingOnly"> Upcoming only</label>
     </div>
 
@@ -500,7 +500,7 @@ function renderTable() {
           : `<a class="calendar-link" href="/checkin/${encodeURIComponent(b.room)}">Check in</a>`}</td>
         <td>
           <a class="calendar-link" href="/api/bookings/${encodeURIComponent(b.group_id)}/calendar.ics">${ICONS.calendar} Add to calendar</a>
-          <button class="cancel-btn" data-group-id="${escapeHtml(b.group_id)}">Cancel</button>
+          <button class="cancel-btn" data-group-id="${escapeHtml(b.group_id)}" aria-label="Cancel booking for ${escapeHtml(b.room)} on ${escapeHtml(b.date)}">Cancel</button>
         </td>
       </tr>
     `;
