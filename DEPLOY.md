@@ -84,10 +84,32 @@ Google rotates those IPs, until PythonAnywhere's staff update their
 whitelist. Raw SMTP to anything else (Outlook/Office365, Yahoo, a custom
 domain's mail server, etc.) is blocked outright on the free tier, full stop.
 
-### Recommended: SendGrid (HTTPS API, not SMTP)
+### Recommended: Resend (HTTPS API, not SMTP)
 
 Because this goes over HTTPS instead of a raw socket, it isn't affected by
-either restriction above.
+either restriction above. Resend is the easiest of the HTTPS options to get
+working — signup doesn't require phone verification, unlike SendGrid below.
+
+1. Sign up free at [resend.com](https://resend.com) (email + password, or
+   GitHub/Google login).
+2. Under **API Keys**, create a key (Full Access is fine).
+3. Add these **Environment variables** on the **Web** tab:
+   - `RESEND_API_KEY` — the key from step 2.
+   - `SMTP_FROM` — `onboarding@resend.dev` (Resend's pre-verified test
+     sender — use this literal address, not a placeholder).
+
+**Important limitation:** without verifying your own domain in Resend (which
+requires owning a domain and adding DNS records — not realistic for a quick
+deploy), emails can only be delivered **to the email address you signed up
+to Resend with**. Any other recipient gets a `403 Forbidden`. This is fine
+for demoing the feature end-to-end, but real multi-user email delivery needs
+a verified domain.
+
+### Alternative: SendGrid (HTTPS API, more setup friction)
+
+Works the same way, but signup/login can require phone-based MFA, and
+sending requires a separately-verified "single sender" identity on top of
+the API key — more steps than Resend for the same result.
 
 1. Sign up free at [sendgrid.com](https://sendgrid.com).
 2. Under **Settings → Sender Authentication**, verify a "single sender" —
@@ -99,12 +121,30 @@ either restriction above.
    - `SENDGRID_API_KEY` — the key from step 3.
    - `SMTP_FROM` — the address you verified in step 2.
 
+(`server.py` checks `RESEND_API_KEY` first, then `SENDGRID_API_KEY` — only
+set one of the two.)
+
+### If you can't find "Environment variables" on the Web tab
+
+Some PythonAnywhere account/UI versions don't show that section. As a
+fallback, set the variables directly in the WSGI configuration file instead
+(same file from step 4 above), before the `from server import app` line:
+
+```python
+import os
+
+os.environ['RESEND_API_KEY'] = 'your-resend-api-key'
+os.environ['SMTP_FROM'] = 'onboarding@resend.dev'
+```
+
+Saving this file triggers an automatic reload, same as clicking **Reload**.
+
 ### Alternative: raw SMTP (Gmail only works reliably on a paid plan)
 
 If you'd rather use SMTP directly — e.g. you've upgraded to a paid
 PythonAnywhere plan, which removes the network restriction entirely — add
-these instead (leave `SENDGRID_API_KEY` unset, since it takes priority if
-both are set):
+these instead (leave `RESEND_API_KEY` and `SENDGRID_API_KEY` both unset,
+since either one takes priority over SMTP if set):
 
 - `SMTP_HOST` — `smtp.gmail.com`, using a Gmail account with an
   [App Password](https://myaccount.google.com/apppasswords) (requires
