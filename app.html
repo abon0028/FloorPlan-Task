@@ -969,6 +969,12 @@ function isWeekend(dateStr) {
   return day === 0 || day === 6; // Sunday, Saturday
 }
 function isHoliday(dateStr) { return PUBLIC_HOLIDAYS.includes(dateStr); }
+function isSlotPastToday(dateStr, slot) {
+  if (dateStr !== todayStr()) return false;
+  const now = new Date();
+  const nowStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  return slot.split('-')[0] <= nowStr;
+}
 function isPastDate(dateStr) { return dateStr < todayStr(); }
 function isTooFarAhead(dateStr) { return dateStr > dateStrPlusDays(ADVANCE_BOOKING_DAYS); }
 function isBookableDate(dateStr) { return !isPastDate(dateStr) && !isTooFarAhead(dateStr) && !isWeekend(dateStr) && !isHoliday(dateStr); }
@@ -1148,10 +1154,11 @@ function renderPopoverSlots(room) {
   TIME_SLOTS.forEach(slot => {
     const booked = isSlotBooked(room, date, slot);
     const mine = isSlotMine(room, date, slot);
+    const pastToday = !booked && isSlotPastToday(date, slot);
     const btn = document.createElement('button');
-    btn.className = 'slot ' + (!booked ? 'available' : mine ? 'yours' : 'closed');
+    btn.className = 'slot ' + (pastToday ? 'closed' : !booked ? 'available' : mine ? 'yours' : 'closed');
     btn.textContent = slot + (booked ? ' X' : '');
-    if (!booked || mine) btn.addEventListener('click', () => openSlotModal(room, date, slot));
+    if ((!booked && !pastToday) || mine) btn.addEventListener('click', () => openSlotModal(room, date, slot));
     popoverSlots.appendChild(btn);
   });
 }
@@ -1244,9 +1251,10 @@ function renderGrid(filterText) {
       TIME_SLOTS.forEach(slot => {
         const td = document.createElement('td');
         const bookedByOther = !closedReason && isSlotBooked(room, date, slot) && !isSlotMine(room, date, slot);
-        if (closedReason || bookedByOther) {
+        const pastToday = !closedReason && !bookedByOther && !isSlotBooked(room, date, slot) && isSlotPastToday(date, slot);
+        if (closedReason || bookedByOther || pastToday) {
           td.className = 'slot-cell closed';
-          td.title = room.name + ' - ' + slot + ' (' + (closedReason || 'already booked') + ', not bookable)';
+          td.title = room.name + ' - ' + slot + ' (' + (closedReason || (bookedByOther ? 'already booked' : 'time has passed')) + ', not bookable)';
         } else {
           const booked = isSlotBooked(room, date, slot);
           td.className = 'slot-cell ' + (booked ? 'yours' : 'available');

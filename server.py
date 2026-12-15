@@ -725,6 +725,17 @@ def create_booking():
         return jsonify({"error": "cannot book a past date"}), 400
     if booking_date > today + timedelta(days=ADVANCE_BOOKING_DAYS):
         return jsonify({"error": f"bookings can only be made up to {ADVANCE_BOOKING_DAYS} days in advance"}), 400
+    if booking_date == today:
+        # Otherwise this would "succeed" and then vanish moments later --
+        # _release_expired_bookings deletes anything whose check-in window
+        # has already closed, which a slot already in the past today always
+        # has.
+        try:
+            slot_start_time = datetime.strptime(data["startTime"], "%H:%M").time()
+        except (ValueError, TypeError):
+            return jsonify({"error": "startTime must be in HH:MM format"}), 400
+        if slot_start_time <= datetime.now(LOCAL_TZ).time():
+            return jsonify({"error": "cannot book a time slot that has already started today"}), 400
 
     db = get_db()
     _release_expired_bookings(db)
