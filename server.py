@@ -30,6 +30,7 @@ from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from functools import wraps
 from html import escape as html_escape
+from zoneinfo import ZoneInfo
 
 import qrcode
 import requests
@@ -51,6 +52,13 @@ ADVANCE_BOOKING_DAYS = 14
 # rejected -- see checkin_submit() below. Missing the window auto-releases
 # the room -- see _release_expired_bookings().
 CHECK_IN_WINDOW = timedelta(minutes=15)
+# Bookings store wall-clock date/start_time/end_time strings in the campus's
+# own timezone (e.g. "11:30" means 11:30am on campus), not UTC. Anything that
+# compares "now" against those fields -- the check-in window, releasing a
+# no-show's room, deciding what "today" is -- must use this same zone, or the
+# comparison silently drifts by however many hours the server's own clock
+# (UTC on PythonAnywhere) is offset from campus local time.
+LOCAL_TZ = ZoneInfo("Australia/Melbourne")
 
 
 def _load_local_env_file():
@@ -240,7 +248,7 @@ def _release_expired_bookings(db):
     job. Only ever touches today's date -- a future booking's start time
     can't be in the past, so it's never a candidate here regardless of
     which rows a given call happens to scan."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(LOCAL_TZ)
     today_str = now.strftime("%Y-%m-%d")
     cutoff = (now - CHECK_IN_WINDOW).strftime("%H:%M")
     db.execute(
@@ -259,7 +267,7 @@ def _upcoming_bookings_by_room(db):
     grouped by room_name -- powers the admin QR/tracking page so the admin
     can see who booked what without needing each student's own 'My
     Bookings' view."""
-    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today_str = datetime.now(LOCAL_TZ).strftime("%Y-%m-%d")
     rows = db.execute(
         "SELECT * FROM bookings WHERE date >= ? ORDER BY date ASC, start_time ASC",
         (today_str,),
@@ -291,7 +299,7 @@ def _find_checkin_booking(db, room_name, email):
     the booking confirmation, not by being logged in on that device.
     Returns (row, error_message, status_code) -- row is None if
     error_message is set."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(LOCAL_TZ)
     today_str = now.strftime("%Y-%m-%d")
     rows = db.execute(
         """SELECT * FROM bookings
@@ -304,7 +312,7 @@ def _find_checkin_booking(db, room_name, email):
 
     candidates = []
     for row in rows:
-        start_dt = datetime.strptime(row["date"] + " " + row["start_time"], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
+        start_dt = datetime.strptime(row["date"] + " " + row["start_time"], "%Y-%m-%d %H:%M").replace(tzinfo=LOCAL_TZ)
         candidates.append((row, start_dt, start_dt + CHECK_IN_WINDOW))
 
     for row, start_dt, window_end in candidates:
@@ -712,7 +720,7 @@ def create_booking():
         booking_date = datetime.strptime(data["date"], "%Y-%m-%d").date()
     except ValueError:
         return jsonify({"error": "date must be in YYYY-MM-DD format"}), 400
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(LOCAL_TZ).date()
     if booking_date < today:
         return jsonify({"error": "cannot book a past date"}), 400
     if booking_date > today + timedelta(days=ADVANCE_BOOKING_DAYS):
