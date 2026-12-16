@@ -102,7 +102,14 @@
   }
   .theme-toggle svg { width: 16px; height: 16px; }
   .theme-toggle:hover { transform: translateY(-1px); }
-  header { background: var(--surface); }
+  header {
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    transition: box-shadow var(--ease);
+  }
+  header.scrolled { box-shadow: var(--shadow-card); }
   .topbar {
     display: flex;
     justify-content: space-between;
@@ -110,7 +117,10 @@
     gap: 12px;
     flex-wrap: wrap;
     padding: 16px 24px;
+    transition: padding var(--ease);
   }
+  header.scrolled .topbar { padding: 10px 24px; }
+  header.scrolled .topbar h1 { font-size: 17px; }
   .topbar h1 { margin: 0; font-weight: 800; font-size: 21px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
   #accountInfo { color: var(--muted); font-size: 13px; }
   #accountInfo a { color: var(--accent); font-weight: 600; text-decoration: none; }
@@ -158,7 +168,13 @@
     transition: background var(--ease), color var(--ease);
   }
   .nav-dropdown a:hover { background: var(--accent-bg); color: var(--accent); }
-  .header-body { padding: 16px 24px 20px; }
+  .header-body {
+    padding: 16px 24px 20px;
+    overflow: hidden;
+    max-height: 120px;
+    transition: max-height var(--ease), padding var(--ease), opacity var(--ease);
+  }
+  header.scrolled .header-body { max-height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; }
   .header-body p { margin: 0; color: var(--muted); font-size: 13px; }
   .legend { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
   .legend-item {
@@ -1492,6 +1508,11 @@ document.addEventListener('keydown', (e) => {
   if (bookingModal.classList.contains('open')) closeBookingModal();
   if (mapPopover.classList.contains('open')) closeMapPopover();
 });
+
+const pageHeader = document.querySelector('header');
+window.addEventListener('scroll', () => {
+  pageHeader.classList.toggle('scrolled', window.scrollY > 24);
+}, { passive: true });
 
 const themeToggle = document.getElementById('themeToggle');
 function updateThemeToggleIcon() {
