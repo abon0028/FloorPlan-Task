@@ -305,6 +305,42 @@
   .toast.closing { animation: toastOut 0.2s ease forwards; }
   @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes toastOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(8px); } }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; animation: toastIn 0.15s ease; }
+  .modal-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    width: 340px;
+    max-width: 100%;
+    box-shadow: var(--shadow-card);
+  }
+  .modal-card h3 { margin: 0 0 2px; font-size: 17px; }
+  .modal-card .modal-sub { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .modal-actions button {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    transition: filter var(--ease), transform var(--ease);
+  }
+  .modal-actions button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .modal-actions .btn-danger { background: var(--unavailable); color: white; }
+  .modal-actions .btn-secondary { background: var(--surface-alt); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -372,6 +408,9 @@
     </div>
   </div>
 </div>
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal-card" id="confirmCard" role="dialog" aria-modal="true" aria-label="Confirm"></div>
+</div>
 <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
 <script>
@@ -400,6 +439,35 @@ function showToast(message, type = 'error', duration = 5000) {
   toast.querySelector('.toast-close').addEventListener('click', remove);
   toastContainer.appendChild(toast);
   setTimeout(remove, duration);
+}
+
+const confirmOverlay = document.getElementById('confirmOverlay');
+const confirmCard = document.getElementById('confirmCard');
+function confirmDialog(message, confirmLabel) {
+  return new Promise(resolve => {
+    confirmCard.innerHTML = `
+      <h3>Are you sure?</h3>
+      <div class="modal-sub">${message}</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="confirmNo">Keep it</button>
+        <button type="button" class="btn-danger" id="confirmYes">${confirmLabel}</button>
+      </div>
+    `;
+    const finish = (result) => {
+      confirmOverlay.classList.remove('open');
+      document.removeEventListener('keydown', onKey);
+      confirmOverlay.removeEventListener('click', onOverlayClick);
+      resolve(result);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') finish(false); };
+    const onOverlayClick = (e) => { if (e.target === confirmOverlay) finish(false); };
+    document.getElementById('confirmYes').addEventListener('click', () => finish(true));
+    document.getElementById('confirmNo').addEventListener('click', () => finish(false));
+    document.addEventListener('keydown', onKey);
+    confirmOverlay.addEventListener('click', onOverlayClick);
+    confirmOverlay.classList.add('open');
+    document.getElementById('confirmNo').focus();
+  });
 }
 
 let ALL_BOOKINGS = [];
@@ -548,7 +616,7 @@ function renderTable() {
           : `<a class="calendar-link" href="/checkin/${encodeURIComponent(b.room)}">Check in</a>`}</td>
         <td>
           <a class="calendar-link" href="/api/bookings/${encodeURIComponent(b.group_id)}/calendar.ics">${ICONS.calendar} Add to calendar</a>
-          <button class="cancel-btn" data-group-id="${escapeHtml(b.group_id)}" aria-label="Cancel booking for ${escapeHtml(b.room)} on ${escapeHtml(b.date)}">Cancel</button>
+          <button class="cancel-btn" data-group-id="${escapeHtml(b.group_id)}" data-room="${escapeHtml(b.room)}" data-time="${escapeHtml(timeLabel)}" data-date="${escapeHtml(b.date)}" aria-label="Cancel booking for ${escapeHtml(b.room)} on ${escapeHtml(b.date)}">Cancel</button>
         </td>
       </tr>
     `;
@@ -556,6 +624,11 @@ function renderTable() {
 
   tbody.querySelectorAll('.cancel-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
+      const confirmed = await confirmDialog(
+        `Cancel your booking for <strong>${escapeHtml(btn.dataset.room)}</strong> on ${escapeHtml(btn.dataset.date)}, ${escapeHtml(btn.dataset.time)}? This can't be undone.`,
+        'Yes, Cancel'
+      );
+      if (!confirmed) return;
       btn.disabled = true;
       btn.textContent = 'Cancelling...';
       const res = await fetch('/api/bookings/' + encodeURIComponent(btn.dataset.groupId), { method: 'DELETE' });
