@@ -47,11 +47,15 @@ EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 MIN_PASSWORD_LENGTH = 8
 RESET_TOKEN_LIFETIME = timedelta(hours=1)
 ADVANCE_BOOKING_DAYS = 14
-# How long after a booking's start time its QR check-in stays open. Scanning
-# before this (room was never visited) or after (check-in window closed) is
-# rejected -- see checkin_submit() below. Missing the window auto-releases
-# the room -- see _release_expired_bookings().
+# How long after a booking's start time its QR check-in stays open, and (no
+# relation to _release_expired_bookings, which always keys off start time)
+# how long before it opens -- so someone already at the room can check in up
+# to CHECK_IN_EARLY_WINDOW early. Scanning any earlier, or more than
+# CHECK_IN_WINDOW after start, is rejected -- see checkin_submit() below.
+# Missing the late boundary auto-releases the room -- see
+# _release_expired_bookings(), which is unaffected by the early boundary.
 CHECK_IN_WINDOW = timedelta(minutes=15)
+CHECK_IN_EARLY_WINDOW = timedelta(minutes=15)
 # Bookings store wall-clock date/start_time/end_time strings in the campus's
 # own timezone (e.g. "11:30" means 11:30am on campus), not UTC. Anything that
 # compares "now" against those fields -- the check-in window, releasing a
@@ -313,20 +317,20 @@ def _find_checkin_booking(db, room_name, email):
     candidates = []
     for row in rows:
         start_dt = datetime.strptime(row["date"] + " " + row["start_time"], "%Y-%m-%d %H:%M").replace(tzinfo=LOCAL_TZ)
-        candidates.append((row, start_dt, start_dt + CHECK_IN_WINDOW))
+        candidates.append((row, start_dt - CHECK_IN_EARLY_WINDOW, start_dt + CHECK_IN_WINDOW))
 
-    for row, start_dt, window_end in candidates:
-        if start_dt <= now <= window_end:
+    for row, window_start, window_end in candidates:
+        if window_start <= now <= window_end:
             return row, None, 200
 
     future = [c for c in candidates if c[1] > now]
     if future:
-        row, start_dt, _ = min(future, key=lambda c: c[1])
-        return None, "Too early -- check-in opens at " + row["start_time"] + ".", 400
+        row, window_start, _ = min(future, key=lambda c: c[1])
+        return None, "Too early -- check-in opens at " + window_start.strftime("%H:%M") + ".", 400
     # Anything past its window would already have been deleted by
     # _release_expired_bookings, called right before this -- but just in
     # case of a race, report it rather than crash.
-    return None, "The 15-minute check-in window has closed.", 400
+    return None, "The check-in window has closed.", 400
 
 
 def get_db():
@@ -788,8 +792,9 @@ def create_booking():
             "CHECK-IN REQUIRED: when you arrive, scan the QR code posted in "
             f"{data['room']} and enter this code to confirm your booking:\n\n"
             f"    {checkin_code}\n\n"
-            f"You must do this within {int(CHECK_IN_WINDOW.total_seconds() // 60)} minutes "
-            "of the start time above, or the room will be released for others to book.\n\n"
+            f"You can do this from {int(CHECK_IN_EARLY_WINDOW.total_seconds() // 60)} minutes "
+            f"before the start time above, up to {int(CHECK_IN_WINDOW.total_seconds() // 60)} "
+            "minutes after it -- after that, the room will be released for others to book.\n\n"
             "You can view or cancel this booking anytime from the 'View all bookings' page.",
         )
     except Exception as e:
@@ -1008,7 +1013,7 @@ def qr_codes_page():
 <body>
 <p class="no-print"><a href="/">&larr; Back to map</a></p>
 <h1>Floor Check-In QR Codes (Admin)</h1>
-<p class="sub">One QR code per floor -- print each and place it on that floor's table. Scanning it opens a check-in page asking for the room/desk ID, the booker's email, and the code from their confirmation email, and only confirms within {int(CHECK_IN_WINDOW.total_seconds() // 60)} minutes of the booking's start time. This page itself is admin-only, not for students. Each room's upcoming bookings are listed for tracking.</p>
+<p class="sub">One QR code per floor -- print each and place it on that floor's table. Scanning it opens a check-in page asking for the room/desk ID, the booker's email, and the code from their confirmation email, and only confirms from {int(CHECK_IN_EARLY_WINDOW.total_seconds() // 60)} minutes before to {int(CHECK_IN_WINDOW.total_seconds() // 60)} minutes after the booking's start time. This page itself is admin-only, not for students. Each room's upcoming bookings are listed for tracking.</p>
 {"".join(cards)}
 </body>
 </html>"""
