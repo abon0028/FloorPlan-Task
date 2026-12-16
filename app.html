@@ -898,11 +898,24 @@ function formatDisplayDate(dateStr) {
   return `${weekday}, ${dd}/${mm}/${d.getFullYear()}`;
 }
 
+// Remembers the name/mobile/ID from the last successful booking (not the
+// meeting description, which is specific to each booking) so the form
+// doesn't ask for the same details again every time.
+function loadLastBookingDetails() {
+  try { return JSON.parse(localStorage.getItem('lastBookingDetails') || 'null'); }
+  catch (err) { return null; }
+}
+function saveLastBookingDetails(details) {
+  try { localStorage.setItem('lastBookingDetails', JSON.stringify(details)); }
+  catch (err) { /* ignore -- storage unavailable or full */ }
+}
+
 function renderBookingForm(room, date, slot) {
   const [clickedStart, clickedEnd] = slot.split('-');
   const endOptions = SLOT_BOUNDARIES.slice(1);
   const optionTags = (options, selected) =>
     options.map(t => `<option value="${t}"${t === selected ? ' selected' : ''}>${t}</option>`).join('');
+  const last = loadLastBookingDetails();
 
   bookingPanel.innerHTML = `
     <h3>${room.name} &mdash; ${formatDisplayDate(date)}</h3>
@@ -923,6 +936,11 @@ function renderBookingForm(room, date, slot) {
     </div>
     <button class="btn-submit-times" id="f_submit">Submit Times</button>
   `;
+  if (last) {
+    document.getElementById('f_name').value = last.name || '';
+    document.getElementById('f_mobile').value = last.mobile || '';
+    document.getElementById('f_id').value = last.id || '';
+  }
   document.getElementById('f_remove').addEventListener('click', closeBookingPanel);
   document.getElementById('f_submit').addEventListener('click', async () => {
     const startTime = clickedStart;
@@ -965,6 +983,7 @@ function renderBookingForm(room, date, slot) {
       submitBtn.textContent = 'Submit Times';
       return;
     }
+    saveLastBookingDetails({ name, mobile, id: studentId });
     await loadBookingsForDate(date);
     closeBookingPanel();
     refreshAfterBookingChange();
