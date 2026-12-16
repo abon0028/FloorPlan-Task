@@ -624,6 +624,18 @@ def api_me():
     return jsonify({"email": session["email"]})
 
 
+@app.route("/api/server-time")
+def api_server_time():
+    # The client greys out "already started today" slots as a best-effort
+    # hint using its own device clock, but booking itself is validated
+    # against LOCAL_TZ. A device clock/timezone that doesn't match campus
+    # local time would otherwise show a slot as bookable right up until the
+    # server rejects it, so the client syncs against this instead of trusting
+    # its own clock.
+    now = datetime.now(LOCAL_TZ)
+    return jsonify({"date": now.strftime("%Y-%m-%d"), "time": now.strftime("%H:%M")})
+
+
 @app.route("/api/bookings/all")
 @login_required
 def list_all_bookings():

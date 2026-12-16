@@ -1045,11 +1045,43 @@ function isWeekend(dateStr) {
   return day === 0 || day === 6; // Sunday, Saturday
 }
 function isHoliday(dateStr) { return PUBLIC_HOLIDAYS.includes(dateStr); }
+
+// Booking itself is validated against the server's own campus-local clock
+// (LOCAL_TZ in server.py), not the browser's. If a device's clock/timezone
+// doesn't match campus local time, greying out "already started" slots
+// using `new Date()` would disagree with what the server actually accepts
+// -- a slot could show as bookable right up until the server rejects it.
+// So this syncs against /api/server-time once and tracks elapsed wall-clock
+// time from there, instead of trusting the device's own clock.
+let campusClock = null; // { date: 'YYYY-MM-DD', minutes: number, syncedAtMs: number }
+async function syncCampusClock() {
+  try {
+    const res = await fetch('/api/server-time');
+    if (!res.ok) return;
+    const data = await res.json();
+    const [h, m] = data.time.split(':').map(Number);
+    campusClock = { date: data.date, minutes: h * 60 + m, syncedAtMs: Date.now() };
+  } catch (err) { /* fall back to the device clock below */ }
+}
+function addDaysToDateStr(dateStr, days) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function campusNowParts() {
+  if (!campusClock) {
+    const d = new Date();
+    return { date: todayStr(), timeStr: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') };
+  }
+  let totalMin = campusClock.minutes + Math.floor((Date.now() - campusClock.syncedAtMs) / 60000);
+  let date = campusClock.date;
+  while (totalMin >= 1440) { totalMin -= 1440; date = addDaysToDateStr(date, 1); }
+  return { date, timeStr: String(Math.floor(totalMin / 60)).padStart(2, '0') + ':' + String(totalMin % 60).padStart(2, '0') };
+}
 function isSlotPastToday(dateStr, slot) {
-  if (dateStr !== todayStr()) return false;
-  const now = new Date();
-  const nowStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-  return slot.split('-')[0] <= nowStr;
+  const { date, timeStr } = campusNowParts();
+  if (dateStr !== date) return false;
+  return slot.split('-')[0] <= timeStr;
 }
 function isPastDate(dateStr) { return dateStr < todayStr(); }
 function isTooFarAhead(dateStr) { return dateStr > dateStrPlusDays(ADVANCE_BOOKING_DAYS); }
@@ -1370,7 +1402,7 @@ availableOnlyBox.addEventListener('change', () => {
 dateInput.addEventListener('change', async () => {
   closeBookingPanel(); // a pending booking form would otherwise point at the old date
   setGridLoading(true);
-  await loadBookingsForDate(dateInput.value);
+  await Promise.all([loadBookingsForDate(dateInput.value), syncCampusClock()]);
   renderGrid(searchBox.value);
   setGridLoading(false);
   renderHotspots();
@@ -1459,7 +1491,7 @@ floorSelect.addEventListener('change', () => switchFloor(Number(floorSelect.valu
   populateFloorSelect();
   checkUpcomingReminders();
   setGridLoading(true);
-  await loadBookingsForDate(dateInput.value);
+  await Promise.all([loadBookingsForDate(dateInput.value), syncCampusClock()]);
   renderGrid('');
   setGridLoading(false);
   renderHotspots();
