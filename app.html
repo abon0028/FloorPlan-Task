@@ -310,6 +310,39 @@
     user-select: none;
     white-space: nowrap;
   }
+  .find-room-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .find-room-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .find-room-bar select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .btn-find-room {
+    padding: 7px 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background var(--ease), transform var(--ease);
+  }
+  .btn-find-room:hover { background: var(--accent-hover); transform: translateY(-1px); }
   .closed-notice {
     background: var(--warn-bg);
     color: var(--warn-text);
@@ -777,6 +810,11 @@
       Available rooms only
     </label>
   </div>
+  <div class="find-room-bar">
+    <span class="find-room-label">Room you want isn't free?</span>
+    <select id="findTimeSlot" aria-label="Time to find an available room for"></select>
+    <button type="button" class="btn-find-room" id="findRoomsBtn">Find available rooms</button>
+  </div>
   <div class="closed-notice" id="closedNotice" style="display:none"></div>
   <div class="grid-loading" id="gridLoading" style="display:none"><div class="spinner"></div>Loading bookings&hellip;</div>
   <div class="grid-scroll" id="gridScroll">
@@ -947,6 +985,8 @@ const searchBox = document.getElementById('searchBox');
 const availableOnlyBox = document.getElementById('availableOnly');
 const minCapacityInput = document.getElementById('minCapacity');
 const facilityFilterSelect = document.getElementById('facilityFilter');
+const findTimeSlot = document.getElementById('findTimeSlot');
+const findRoomsBtn = document.getElementById('findRoomsBtn');
 const dateInput = document.getElementById('bookingDate');
 const mapPopover = document.getElementById('mapPopover');
 const popoverClose = document.getElementById('popoverClose');
@@ -1379,14 +1419,16 @@ function roomTagsHtml(room) {
 
 // Every bookable room/desk across every floor (not just the one currently
 // shown) whose `slot` on `date` is free and which matches the active
-// capacity/facility filters -- used to suggest somewhere else to book when
-// the room the user actually wanted is already taken for that time.
-function findAlternateRooms(date, slot, excludeRoom, limit) {
-  limit = limit || 6;
+// capacity/facility filters -- used both to suggest somewhere else to book
+// when the room the user actually wanted is already taken for that time,
+// and to answer "what's free at this time" directly (findRoomsBtn below).
+// `excludeRoomName` is null when there's no specific room to leave out.
+function findAlternateRooms(date, slot, excludeRoomName, limit) {
+  limit = limit || 8;
   const results = [];
   FLOORS.forEach((floor, floorIndex) => {
     floor.rooms.forEach(room => {
-      if (room.name === excludeRoom.name) return;
+      if (excludeRoomName && room.name === excludeRoomName) return;
       if (!matchesFilters(room)) return;
       if (isSlotBooked(room, date, slot)) return;
       results.push({ room, floorIndex });
@@ -1396,14 +1438,17 @@ function findAlternateRooms(date, slot, excludeRoom, limit) {
   return results.slice(0, limit);
 }
 
-function renderAlternateRoomsPanel(room, date, slot) {
-  const alternates = findAlternateRooms(date, slot, room);
+// Shared renderer for both "this room's taken, try these instead" and the
+// standalone "find me a room at this date/time" search -- only the heading
+// and which room (if any) to leave out of the results differ.
+function renderRoomResultsPanel(headingHtml, subHtml, date, slot, excludeRoomName) {
+  const alternates = findAlternateRooms(date, slot, excludeRoomName);
   const filtersActive = minCapacityInput.value || facilityFilterSelect.value;
   bookingPanel.innerHTML = `
-    <h3>${room.name} is already booked for ${slot}</h3>
-    <div class="modal-sub">${formatDisplayDate(date)} &mdash; other rooms free at that time${filtersActive ? ' matching your filters' : ''}:</div>
+    <h3>${headingHtml}</h3>
+    <div class="modal-sub">${subHtml}</div>
     ${alternates.length === 0
-      ? '<p class="alt-rooms-empty">Nothing else is free then' + (filtersActive ? ' with those filters -- try clearing one.' : '.') + '</p>'
+      ? '<p class="alt-rooms-empty">Nothing is free then' + (filtersActive ? ' with those filters -- try clearing one.' : '.') + '</p>'
       : '<div class="alt-room-list">' + alternates.map(({ room: r, floorIndex }) => `
           <button type="button" class="alt-room-btn" data-room="${encodeURIComponent(r.name)}" data-floor="${floorIndex}">
             <strong>${r.name}</strong>
@@ -1411,6 +1456,7 @@ function renderAlternateRoomsPanel(room, date, slot) {
           </button>
         `).join('') + '</div>'}
   `;
+  bookingPanel.style.display = 'block';
   bookingPanel.querySelectorAll('.alt-room-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const floorIndex = Number(btn.dataset.floor);
@@ -1422,8 +1468,41 @@ function renderAlternateRoomsPanel(room, date, slot) {
       if (altRoom) openSlotModal(altRoom, date, slot);
     });
   });
-  bookingPanel.style.display = 'block';
   bookingPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderAlternateRoomsPanel(room, date, slot) {
+  const filtersActive = minCapacityInput.value || facilityFilterSelect.value;
+  renderRoomResultsPanel(
+    `${room.name} is already booked for ${slot}`,
+    `${formatDisplayDate(date)} &mdash; other rooms free at that time${filtersActive ? ' matching your filters' : ''}:`,
+    date, slot, room.name
+  );
+}
+
+// Entry point for findRoomsBtn: the user picks a date + time directly
+// (instead of first clicking a specific room's taken slot) and asks what's
+// free then, already narrowed by whatever capacity/facility filters are set.
+function renderFindRoomPanel(date, slot) {
+  const closedReason = unbookableReason(date);
+  if (closedReason) {
+    bookingPanel.innerHTML = `<h3>${formatDisplayDate(date)}</h3><p class="alt-rooms-empty">${closedReason} &mdash; nothing is bookable that day.</p>`;
+    bookingPanel.style.display = 'block';
+    bookingPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (isSlotPastToday(date, slot)) {
+    bookingPanel.innerHTML = `<h3>${formatDisplayDate(date)}, ${slot}</h3><p class="alt-rooms-empty">That time has already passed today.</p>`;
+    bookingPanel.style.display = 'block';
+    bookingPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const filtersActive = minCapacityInput.value || facilityFilterSelect.value;
+  renderRoomResultsPanel(
+    `Rooms free ${formatDisplayDate(date)} at ${slot}`,
+    filtersActive ? 'Matching your Min. people / facility filters above:' : 'Set Min. people / facility above to narrow this down.',
+    date, slot, null
+  );
 }
 
 function pctBox(box) {
@@ -1718,6 +1797,11 @@ function populateFloorSelect() {
   floorSelect.value = currentFloorIndex;
 }
 
+function populateFindTimeSlot() {
+  findTimeSlot.innerHTML = TIME_SLOTS.map(s => `<option value="${s}">${s}</option>`).join('');
+}
+findRoomsBtn.addEventListener('click', () => renderFindRoomPanel(dateInput.value, findTimeSlot.value));
+
 // Switching floors swaps which rooms/desks are shown and clickable, but
 // bookings for the selected date are already loaded for every room across
 // every floor in one go (GET /api/bookings?date=... isn't room-scoped), so
@@ -1738,6 +1822,7 @@ floorSelect.addEventListener('change', () => switchFloor(Number(floorSelect.valu
 (async () => {
   loadAccountInfo();
   populateFloorSelect();
+  populateFindTimeSlot();
   checkUpcomingReminders();
   setGridLoading(true);
   await Promise.all([loadBookingsForDate(dateInput.value), syncCampusClock()]);
